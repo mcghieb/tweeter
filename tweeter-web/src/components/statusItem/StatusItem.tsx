@@ -1,0 +1,83 @@
+import { Link, useParams } from "react-router-dom";
+import { AuthToken, FakeData, Status, User } from "tweeter-shared";
+import Post from "./Post";
+import { useEffect } from "react";
+import { useUserActions, useUserContext } from "../user/userInfo/UserInfoHooks";
+import { useUserNavigation } from "../user/UserNavHook";
+
+interface Props {
+  status: Status;
+  index: number;
+  featurePath: string;
+}
+
+const StatusItem = (props: Props) => {
+  const navigateToUser = useUserNavigation(props.featurePath)
+  const { setDisplayedUser } = useUserActions();
+  const { displayedUser, authToken } = useUserContext();
+  const { displayedUser: displayedUserAliasParam } = useParams();
+
+  // Update the displayed user context variable whenever the displayedUser url parameter changes. This allows browser forward and back buttons to work correctly.
+  useEffect(() => {
+    if (
+      authToken &&
+      displayedUserAliasParam &&
+      displayedUserAliasParam != displayedUser!.alias
+    ) {
+      getUser(authToken!, displayedUserAliasParam!).then((toUser) => {
+        if (toUser) {
+          setDisplayedUser(toUser);
+        }
+      });
+    }
+  }, [displayedUserAliasParam]);
+
+  const getUser = async (
+    authToken: AuthToken,
+    alias: string
+  ): Promise<User | null> => {
+    // TODO: Replace with the result of calling server
+    return FakeData.instance.findUserByAlias(alias);
+  };
+
+  return (
+    <div
+      key={props.index}
+      className="row mb-3 mx-0 px-0 border rounded bg-white"
+    >
+      <div className="col bg-light mx-0 px-0">
+        <div className="container px-0">
+          <div className="row mx-0 px-0">
+            <div className="col-auto p-3">
+              <img
+                src={props.status.user.imageUrl}
+                className="img-fluid"
+                width="80"
+                alt="Posting user"
+              />
+            </div>
+            <div className="col">
+              <h2>
+                <b>
+                  {props.status.user.firstName} {props.status.user.lastName}
+                </b>{" "}
+                -{" "}
+                <Link
+                  to={`${props.featurePath}/${props.status.user.alias}`}
+                  onClick={navigateToUser}
+                >
+                  {props.status.user.alias}
+                </Link>
+              </h2>
+              {props.status.formattedDate}
+              <br />
+              <Post status={props.status} featurePath={props.featurePath} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default StatusItem;
