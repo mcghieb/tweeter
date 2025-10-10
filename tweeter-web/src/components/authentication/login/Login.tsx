@@ -16,8 +16,8 @@ interface Props {
 
 const Login = (props: Props) => {
   const { alias, setAlias, password, setPassword } = useCredentials();
-  const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isSubmitEnabled, setIsSubmitEnabled] = useState(false);
 
   const navigate = useNavigate();
   const { updateUserInfo } = useUserActions();
@@ -30,37 +30,38 @@ const Login = (props: Props) => {
     updateUserSession: (user, authToken, remember) => {
       updateUserInfo(user, user, authToken, remember);
     },
+    updateSubmitButtonState: setIsSubmitEnabled,
   };
+
   const presenterRef = useRef<LoginPresenter | null>(null);
   if (!presenterRef.current) {
     presenterRef.current = props.presenterFactory(view);
   }
 
-  const checkSubmitButtonStatus = (): boolean => {
-    return !alias || !password;
-  };
+  const onAliasChange = (value: string) => {
+    doCredentialChange(value, password)
+  }
 
-  const loginOnEnter = (event: React.KeyboardEvent<HTMLElement>) => {
-    if (event.key == "Enter" && !checkSubmitButtonStatus()) {
-      doLogin();
-    }
-  };
+  const onPasswordChange = (value: string) => {
+    doCredentialChange(alias, value)
+  }
 
-  const doLogin = async () => {
-    await presenterRef.current!.login(
-      alias,
-      password,
-      rememberMe,
-      props.originalUrl
-    );
-  };
+  const doCredentialChange = (alias: string, password: string) => {
+    setAlias(alias);
+    setPassword(password);
+    presenterRef.current!.updateCredentials(alias, password)
+  }
+
+  const onRememberMeChange = (value: boolean) => {
+    presenterRef.current!.updateRememberMe(value)
+  }
 
   const inputFieldFactory = () => {
     return (
       <UserNamePasswordLayout
-        keyDownEvent={loginOnEnter}
-        setAlias={setAlias}
-        setPassword={setPassword}
+        keyDownEvent={(e) => presenterRef.current!.handleKeyDown(e)}
+        setAlias={onAliasChange}
+        setPassword={onPasswordChange}
       />
     );
   };
@@ -80,10 +81,10 @@ const Login = (props: Props) => {
       oAuthHeading="Sign in with:"
       inputFieldFactory={inputFieldFactory}
       switchAuthenticationMethodFactory={switchAuthenticationMethodFactory}
-      setRememberMe={setRememberMe}
-      submitButtonDisabled={checkSubmitButtonStatus}
+      setRememberMe={onRememberMeChange}
+      submitButtonDisabled={() => !isSubmitEnabled}
       isLoading={isLoading}
-      submit={doLogin}
+      submit={() => presenterRef.current!.login()}
     />
   );
 };

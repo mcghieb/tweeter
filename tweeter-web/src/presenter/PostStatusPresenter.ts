@@ -23,7 +23,7 @@ export class PostStatusPresenter {
     currentUser: User,
     statusMsg: string
   ): Promise<void> {
-    let postingStatusToastID;
+    let postingStatusToastID: string;
 
     try {
       this._view.isLoading(true);

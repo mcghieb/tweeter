@@ -1,7 +1,7 @@
 interface Props {
   keyDownEvent: (event: React.KeyboardEvent<HTMLElement>) => void;
-  setAlias: React.Dispatch<React.SetStateAction<string>>;
-  setPassword: React.Dispatch<React.SetStateAction<string>>;
+  setAlias: (value: string) => void;
+  setPassword: (value: string) => void;
 }
 
 const UserNamePasswordLayout = (props: Props) => {
