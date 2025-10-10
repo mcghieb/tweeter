@@ -1,6 +1,9 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Status, Type } from "tweeter-shared";
-import { useUserNavigation } from "../user/UserNavHook";
+import { UserNavPresenter } from "../../presenter/UserNavPresenter";
+import { useRef } from "react";
+import { useMessageActions } from "../toaster/MessageHooks";
+import { useUserActions, useUserContext } from "../user/userInfo/UserInfoHooks";
 
 interface Props {
   status: Status;
@@ -8,9 +11,27 @@ interface Props {
 }
 
 const Post = (props: Props) => {
-  // FIXME: figure out where this goes?
-  const navigateToUser = useUserNavigation(props.featurePath);
+  const { setDisplayedUser } = useUserActions();
+  const { displayErrorMessage } = useMessageActions();
+  const navigate = useNavigate();
+  const { displayedUser, authToken } = useUserContext();
 
+  const navView = {
+    navigate: navigate,
+    displayErrorMessage: displayErrorMessage,
+    setDisplayedUser: setDisplayedUser,
+  };
+  const navPresenterRef = useRef<UserNavPresenter | null>(null);
+  if (!navPresenterRef.current) {
+    navPresenterRef.current = new UserNavPresenter(navView);
+  }
+
+  const handleClickUser = async (event: React.MouseEvent) => {
+    event.preventDefault()
+    const target = event.currentTarget.textContent!;
+    navPresenterRef.current!.navigateToUser(authToken!, displayedUser, props.featurePath, target)
+  }
+  
   return (
     <>
       {props.status.segments.map((segment, index) =>
@@ -18,7 +39,7 @@ const Post = (props: Props) => {
           <Link
             key={index}
             to={`${props.featurePath}/${segment.text}`}
-            onClick={navigateToUser}
+            onClick={handleClickUser}
           >
             {segment.text}
           </Link>

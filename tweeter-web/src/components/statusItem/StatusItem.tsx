@@ -1,10 +1,11 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { Status } from "tweeter-shared";
 import Post from "./Post";
 import { useEffect, useRef } from "react";
 import { useUserActions, useUserContext } from "../user/userInfo/UserInfoHooks";
-import { useUserNavigation } from "../user/UserNavHook";
 import { StatusItemPresenter } from "../../presenter/StatusItemPresenter";
+import { useMessageActions } from "../toaster/MessageHooks";
+import { UserNavPresenter } from "../../presenter/UserNavPresenter";
 
 interface Props {
   status: Status;
@@ -13,10 +14,21 @@ interface Props {
 }
 
 const StatusItem = (props: Props) => {
-  const navigateToUser = useUserNavigation(props.featurePath) // FIXME: this should probably be moved?
   const { setDisplayedUser } = useUserActions();
+  const { displayErrorMessage } = useMessageActions();
+  const navigate = useNavigate();
   const { displayedUser, authToken } = useUserContext();
   const { displayedUser: displayedUserAliasParam } = useParams();
+
+  const navView = {
+    navigate: navigate,
+    displayErrorMessage: displayErrorMessage,
+    setDisplayedUser: setDisplayedUser,
+  }
+  const navPresenterRef = useRef<UserNavPresenter | null>(null);
+  if (!navPresenterRef.current) {
+    navPresenterRef.current = new UserNavPresenter(navView);
+  }
 
   const presenterRef = useRef<StatusItemPresenter | null>(null);
   if (!presenterRef.current) {
@@ -37,6 +49,12 @@ const StatusItem = (props: Props) => {
       });
     }
   }, [displayedUserAliasParam]);
+
+  const handleClickUser = async (event: React.MouseEvent) => {
+    event.preventDefault()
+    const target = event.currentTarget.textContent!;
+    navPresenterRef.current!.navigateToUser(authToken!, displayedUser, props.featurePath, target)
+  }
 
   return (
     <div
@@ -62,7 +80,7 @@ const StatusItem = (props: Props) => {
                 -{" "}
                 <Link
                   to={`${props.featurePath}/${props.status.user.alias}`}
-                  onClick={navigateToUser}
+                  onClick={handleClickUser}
                 >
                   {props.status.user.alias}
                 </Link>
