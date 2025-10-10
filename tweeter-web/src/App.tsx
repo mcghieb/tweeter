@@ -16,6 +16,9 @@ import { useUserContext } from "./components/user/userInfo/UserInfoHooks";
 import { FolloweePresenter } from "./presenter/FolloweePresenter";
 import { UserItemView } from "./presenter/UserItemPresenter";
 import { FollowerPresenter } from "./presenter/FollowerPresenter";
+import { FeedItemPresenter } from "./presenter/FeedItemPresenter";
+import { StatusItemView } from "./presenter/StatusItemPresenter";
+import { StoryItemPresenter } from "./presenter/StoryItemPresenter";
 
 const App = () => {
   const { currentUser, authToken } = useUserContext();
@@ -55,7 +58,7 @@ const AuthenticatedRoutes = () => {
             <StatusItemScroller
               featureDescription="feed"
               featureURL="/feed"
-              loadMoreStatusItems={loadMoreFeedItems}
+              presenterFactory={(view: StatusItemView) => new FeedItemPresenter(view)}
             />
           }
         />
@@ -66,7 +69,7 @@ const AuthenticatedRoutes = () => {
             <StatusItemScroller
               featureDescription="story"
               featureURL="/story"
-              loadMoreStatusItems={loadMoreStoryItems}
+              presenterFactory={(view: StatusItemView) => new StoryItemPresenter(view)}
             />
           }
         />

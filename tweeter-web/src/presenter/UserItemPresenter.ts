@@ -41,7 +41,6 @@ export abstract class UserItemPresenter {
     authToken: AuthToken,
     alias: string
   ): Promise<User | null> {
-    // TODO: Replace with the result of calling server
     return this._userService.getUser(authToken, alias);
   }
 

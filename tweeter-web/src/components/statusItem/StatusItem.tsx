@@ -12,7 +12,7 @@ interface Props {
 }
 
 const StatusItem = (props: Props) => {
-  const navigateToUser = useUserNavigation(props.featurePath)
+  const navigateToUser = useUserNavigation(props.featurePath) // FIXME: this should probably be moved?
   const { setDisplayedUser } = useUserActions();
   const { displayedUser, authToken } = useUserContext();
   const { displayedUser: displayedUserAliasParam } = useParams();

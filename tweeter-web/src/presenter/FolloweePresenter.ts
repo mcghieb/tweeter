@@ -4,6 +4,7 @@ import { UserItemPresenter, UserItemView } from "./UserItemPresenter";
 
 export const PAGE_SIZE = 10;
 
+// FIXME: lots of duplication between this and FolloweePresenter.ts (M2B)
 export class FolloweePresenter extends UserItemPresenter {
   private service: FollowService;
 
