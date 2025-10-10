@@ -1,11 +1,17 @@
 import "./PostStatus.css";
 import { useRef, useState } from "react";
-import { Status } from "tweeter-shared";
 import { useMessageActions } from "../toaster/MessageHooks";
 import { useUserContext } from "../user/userInfo/UserInfoHooks";
-import { PostStatusPresenter } from "../../presenter/PostStatusPresenter";
+import {
+  PostStatusPresenter,
+  PostStatusView,
+} from "../../presenter/PostStatusPresenter";
 
-const PostStatus = () => {
+interface Props {
+  presenterFactory: (view: PostStatusView) => PostStatusPresenter;
+}
+
+const PostStatus = (props: Props) => {
   const { displayInfoMessage, displayErrorMessage, deleteMessage } =
     useMessageActions();
 
@@ -13,34 +19,21 @@ const PostStatus = () => {
   const [post, setPost] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
+  const view: PostStatusView = {
+    showInfoMessage: (msg, duration) => displayInfoMessage(msg, duration),
+    showErrorMessage: (msg) => displayErrorMessage(msg),
+    clearMessage: (messageID) => deleteMessage(messageID),
+    isLoading: (enable) => setIsLoading(enable),
+    clearPostInput: () => setPost(""),
+  };
   const presenterRef = useRef<PostStatusPresenter | null>(null);
   if (!presenterRef.current) {
-    presenterRef.current = new PostStatusPresenter()
+    presenterRef.current = props.presenterFactory(view);
   }
 
   const submitPost = async (event: React.MouseEvent) => {
     event.preventDefault();
-
-    var postingStatusToastId = "";
-
-    try {
-      setIsLoading(true);
-      postingStatusToastId = displayInfoMessage("Posting status...", 0);
-
-      const status = new Status(post, currentUser!, Date.now());
-
-      await presenterRef.current!.postStatus(authToken!, status);
-
-      setPost("");
-      displayInfoMessage("Status posted!", 2000);
-    } catch (error) {
-      displayErrorMessage(
-        `Failed to post the status because of exception: ${error}`
-      );
-    } finally {
-      deleteMessage(postingStatusToastId);
-      setIsLoading(false);
-    }
+    presenterRef.current!.postStatus(authToken!, currentUser!, post);
   };
 
   const clearPost = (event: React.MouseEvent) => {

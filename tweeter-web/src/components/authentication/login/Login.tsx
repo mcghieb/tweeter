@@ -7,10 +7,11 @@ import useCredentials from "../CredentialHooks";
 import UserNamePasswordLayout from "../UsernamePasswordLayout";
 import { useMessageActions } from "../../toaster/MessageHooks";
 import { useUserActions } from "../../user/userInfo/UserInfoHooks";
-import { LoginPresenter } from "../../../presenter/LoginPresenter";
+import { LoginPresenter, LoginView } from "../../../presenter/LoginPresenter";
 
 interface Props {
   originalUrl?: string;
+  presenterFactory: (view: LoginView) => LoginPresenter;
 }
 
 const Login = (props: Props) => {
@@ -22,9 +23,17 @@ const Login = (props: Props) => {
   const { updateUserInfo } = useUserActions();
   const { displayErrorMessage } = useMessageActions();
 
+  const view: LoginView = {
+    setLoading: (loading: boolean) => setIsLoading(loading),
+    showErrorMessage: (msg: string) => displayErrorMessage(msg),
+    navigateTo: (url: string) => navigate(url),
+    updateUserSession: (user, authToken, remember) => {
+      updateUserInfo(user, user, authToken, remember);
+    },
+  };
   const presenterRef = useRef<LoginPresenter | null>(null);
   if (!presenterRef.current) {
-    presenterRef.current = new LoginPresenter();
+    presenterRef.current = props.presenterFactory(view);
   }
 
   const checkSubmitButtonStatus = (): boolean => {
@@ -38,25 +47,12 @@ const Login = (props: Props) => {
   };
 
   const doLogin = async () => {
-    try {
-      setIsLoading(true);
-
-      const [user, authToken] = await presenterRef.current!.login(alias, password);
-
-      updateUserInfo(user, user, authToken, rememberMe);
-
-      if (!!props.originalUrl) {
-        navigate(props.originalUrl);
-      } else {
-        navigate(`/feed/${user.alias}`);
-      }
-    } catch (error) {
-      displayErrorMessage(
-        `Failed to log user in because of exception: ${error}`
-      );
-    } finally {
-      setIsLoading(false);
-    }
+    await presenterRef.current!.login(
+      alias,
+      password,
+      rememberMe,
+      props.originalUrl
+    );
   };
 
   const inputFieldFactory = () => {

@@ -4,9 +4,13 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AuthToken, User } from "tweeter-shared";
 import { useMessageActions } from "../../toaster/MessageHooks";
 import { useUserActions, useUserContext } from "./UserInfoHooks";
-import { UserInfoPresenter } from "../../../presenter/UserInfoPresenter";
+import { UserInfoPresenter, UserInfoView } from "../../../presenter/UserInfoPresenter";
 
-const UserInfo = () => {
+interface Props {
+  presenterFactory: (view: UserInfoView) => UserInfoPresenter
+}
+
+const UserInfo = (props: Props) => {
   const [isFollower, setIsFollower] = useState(false);
   const [followeeCount, setFolloweeCount] = useState(-1);
   const [followerCount, setFollowerCount] = useState(-1);
@@ -24,61 +28,32 @@ const UserInfo = () => {
     setDisplayedUser(currentUser!);
   }
 
+  const view: UserInfoView = {
+    setIsLoading: (enable) => setIsLoading(enable),
+    setFollowerCount: (count) => setFollowerCount(count),
+    setFolloweeCount: (count) => setFolloweeCount(count),
+    setIsFollower: (value) => setIsFollower(value),
+    displayInfoMessage: (msg, dur) => displayInfoMessage(msg, dur),
+    displayErrorMessage: (msg) => displayErrorMessage(msg),
+    deleteMessage: (id) => deleteMessage(id),
+  };
   const presenterRef = useRef<UserInfoPresenter | null>(null);
   if (!presenterRef.current) {
-    presenterRef.current = new UserInfoPresenter()
+    presenterRef.current = props.presenterFactory(view) 
   }
 
   useEffect(() => {
-    setIsFollowerStatus(authToken!, currentUser!, displayedUser!);
-    setNumbFollowees(authToken!, displayedUser!);
-    setNumbFollowers(authToken!, displayedUser!);
+    presenterRef.current!.loadUserInfo(authToken!, currentUser!, displayedUser!);
   }, [displayedUser]);
 
-  const setIsFollowerStatus = async (
-    authToken: AuthToken,
-    currentUser: User,
-    displayedUser: User
-  ) => {
-    try {
-      if (currentUser === displayedUser) {
-        setIsFollower(false);
-      } else {
-        setIsFollower(
-          await presenterRef.current!.getIsFollowerStatus(authToken!, currentUser!, displayedUser!)
-        );
-      }
-    } catch (error) {
-      displayErrorMessage(
-        `Failed to determine follower status because of exception: ${error}`
-      );
-    }
+  const followDisplayedUser = (event: React.MouseEvent): void => {
+    event.preventDefault();
+    presenterRef.current!.followUser(authToken!, displayedUser!);
   };
 
-  const setNumbFollowees = async (
-    authToken: AuthToken,
-    displayedUser: User
-  ) => {
-    try {
-      setFolloweeCount(await presenterRef.current!.getFolloweeCount(authToken, displayedUser));
-    } catch (error) {
-      displayErrorMessage(
-        `Failed to get followees count because of exception: ${error}`
-      );
-    }
-  };
-
-  const setNumbFollowers = async (
-    authToken: AuthToken,
-    displayedUser: User
-  ) => {
-    try {
-      setFollowerCount(await presenterRef.current!.getFollowerCount(authToken, displayedUser));
-    } catch (error) {
-      displayErrorMessage(
-        `Failed to get followers count because of exception: ${error}`
-      );
-    }
+  const unfollowDisplayedUser = (event: React.MouseEvent): void => {
+    event.preventDefault();
+    presenterRef.current!.unfollowUser(authToken!, displayedUser!);
   };
 
   const switchToLoggedInUser = (event: React.MouseEvent): void => {
@@ -90,94 +65,6 @@ const UserInfo = () => {
   const getBaseUrl = (): string => {
     const segments = location.pathname.split("/@");
     return segments.length > 1 ? segments[0] : "/";
-  };
-
-  const followDisplayedUser = async (
-    event: React.MouseEvent
-  ): Promise<void> => {
-    event.preventDefault();
-
-    var followingUserToast = "";
-
-    try {
-      setIsLoading(true);
-      followingUserToast = displayInfoMessage(
-        `Following ${displayedUser!.name}...`,
-        0
-      );
-
-      const [followerCount, followeeCount] = await follow(
-        authToken!,
-        displayedUser!
-      );
-
-      setIsFollower(true);
-      setFollowerCount(followerCount);
-      setFolloweeCount(followeeCount);
-    } catch (error) {
-      displayErrorMessage(
-        `Failed to follow user because of exception: ${error}`
-      );
-    } finally {
-      deleteMessage(followingUserToast);
-      setIsLoading(false);
-    }
-  };
-
-  const follow = async (
-    authToken: AuthToken,
-    userToFollow: User
-  ): Promise<[followerCount: number, followeeCount: number]> => {
-    await presenterRef.current!.follow(authToken, userToFollow)
-
-    const followerCount = await presenterRef.current!.getFollowerCount(authToken, userToFollow);
-    const followeeCount = await presenterRef.current!.getFolloweeCount(authToken, userToFollow);
-
-    return [followerCount, followeeCount];
-  };
-
-  const unfollowDisplayedUser = async (
-    event: React.MouseEvent
-  ): Promise<void> => {
-    event.preventDefault();
-
-    var unfollowingUserToast = "";
-
-    try {
-      setIsLoading(true);
-      unfollowingUserToast = displayInfoMessage(
-        `Unfollowing ${displayedUser!.name}...`,
-        0
-      );
-
-      const [followerCount, followeeCount] = await unfollow(
-        authToken!,
-        displayedUser!
-      );
-
-      setIsFollower(false);
-      setFollowerCount(followerCount);
-      setFolloweeCount(followeeCount);
-    } catch (error) {
-      displayErrorMessage(
-        `Failed to unfollow user because of exception: ${error}`
-      );
-    } finally {
-      deleteMessage(unfollowingUserToast);
-      setIsLoading(false);
-    }
-  };
-
-  const unfollow = async (
-    authToken: AuthToken,
-    userToUnfollow: User
-  ): Promise<[followerCount: number, followeeCount: number]> => {
-    await presenterRef.current!.unfollow(authToken, userToUnfollow)
-
-    const followerCount = await presenterRef.current!.getFollowerCount(authToken, userToUnfollow);
-    const followeeCount = await presenterRef.current!.getFolloweeCount(authToken, userToUnfollow);
-
-    return [followerCount, followeeCount];
   };
 
   return (

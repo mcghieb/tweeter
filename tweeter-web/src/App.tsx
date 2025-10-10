@@ -19,6 +19,8 @@ import { FollowerPresenter } from "./presenter/FollowerPresenter";
 import { FeedItemPresenter } from "./presenter/FeedItemPresenter";
 import { PostItemView } from "./presenter/PostItemPresenter";
 import { StoryItemPresenter } from "./presenter/StoryItemPresenter";
+import { LoginView, LoginPresenter } from "./presenter/LoginPresenter";
+import { RegisterPresenter, RegisterView } from "./presenter/RegisterPresenter";
 
 const App = () => {
   const { currentUser, authToken } = useUserContext();
@@ -113,12 +115,14 @@ const AuthenticatedRoutes = () => {
 
 const UnauthenticatedRoutes = () => {
   const location = useLocation();
+  const loginPresenterFactory = (view: LoginView) => new LoginPresenter(view)
+  const registerPresenterFactory = (view: RegisterView) => new RegisterPresenter(view)
 
   return (
     <Routes>
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route path="*" element={<Login originalUrl={location.pathname} />} />
+      <Route path="/login" element={<Login presenterFactory={loginPresenterFactory}/>} />
+      <Route path="/register" element={<Register presenterFactory={registerPresenterFactory} />} />
+      <Route path="*" element={<Login presenterFactory={loginPresenterFactory} originalUrl={location.pathname} />} />
     </Routes>
   );
 };

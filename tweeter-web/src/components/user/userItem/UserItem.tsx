@@ -8,7 +8,7 @@ interface Props {
 }
 
 const UserItem = (props: Props) => {
-  const navigateToUser = useUserNavigation(props.featurePath)
+  const navigateToUser = useUserNavigation(props.featurePath) // FIXME: ???
 
   return (
     <div className="col bg-light mx-0 px-0">

@@ -8,9 +8,16 @@ import UserNamePasswordLayout from "../UsernamePasswordLayout";
 import useCredentials from "../CredentialHooks";
 import { useMessageActions } from "../../toaster/MessageHooks";
 import { useUserActions } from "../../user/userInfo/UserInfoHooks";
-import { RegisterPresenter } from "../../../presenter/RegisterPresenter";
+import {
+  RegisterPresenter,
+  RegisterView,
+} from "../../../presenter/RegisterPresenter";
 
-const Register = () => {
+interface Props {
+  presenterFactory: (view: RegisterView) => RegisterPresenter;
+}
+
+const Register = (props: Props) => {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const { alias, setAlias, password, setPassword } = useCredentials();
@@ -24,9 +31,16 @@ const Register = () => {
   const { updateUserInfo } = useUserActions();
   const { displayErrorMessage } = useMessageActions();
 
+  const view: RegisterView = {
+    setIsLoading: (enable) => setIsLoading(enable),
+    displayErrorMessage: (message) => displayErrorMessage(message),
+    navigateToFeed: (userAlias: string) => navigate(`/feed/${userAlias}`),
+    updateUserInfo: (user, authToken, remember) =>
+      updateUserInfo(user, user, authToken, remember),
+  };
   const presenterRef = useRef<RegisterPresenter | null>(null);
   if (!presenterRef.current) {
-    presenterRef.current = new RegisterPresenter();
+    presenterRef.current = props.presenterFactory(view);
   }
 
   const checkSubmitButtonStatus = (): boolean => {
@@ -88,27 +102,15 @@ const Register = () => {
   };
 
   const doRegister = async () => {
-    try {
-      setIsLoading(true);
-
-      const [user, authToken] = await presenterRef.current!.register(
-        firstName,
-        lastName,
-        alias,
-        password,
-        imageBytes,
-        imageFileExtension
-      );
-
-      updateUserInfo(user, user, authToken, rememberMe);
-      navigate(`/feed/${user.alias}`);
-    } catch (error) {
-      displayErrorMessage(
-        `Failed to register user because of exception: ${error}`
-      );
-    } finally {
-      setIsLoading(false);
-    }
+    await presenterRef.current!.register(
+      firstName,
+      lastName,
+      alias,
+      password,
+      imageBytes,
+      imageFileExtension,
+      rememberMe
+    );
   };
 
   const inputFieldFactory = () => {

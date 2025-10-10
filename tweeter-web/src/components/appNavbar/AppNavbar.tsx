@@ -2,39 +2,37 @@ import "./AppNavbar.css";
 import { Container, Nav, Navbar } from "react-bootstrap";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import Image from "react-bootstrap/Image";
-import { AuthToken } from "tweeter-shared";
 import { useMessageActions } from "../toaster/MessageHooks";
 import { useUserActions, useUserContext } from "../user/userInfo/UserInfoHooks";
 import { useRef } from "react";
-import { LogoutPresenter } from "../../presenter/LogoutPresenter";
+import { LogoutPresenter, LogoutView } from "../../presenter/LogoutPresenter";
 
-const AppNavbar = () => {
+interface Props {
+  presenterFactory: (view: LogoutView) => LogoutPresenter;
+}
+
+const AppNavbar = (props: Props) => {
   const location = useLocation();
   const { authToken, displayedUser } = useUserContext();
   const { clearUserInfo } = useUserActions();
   const navigate = useNavigate();
   const { displayInfoMessage, displayErrorMessage, deleteMessage } =
     useMessageActions();
-  
+
+  const view: LogoutView = {
+    showErrorMessage: (msg) => displayErrorMessage(msg),
+    showInfoMessage: (msg, duration) => displayInfoMessage(msg, duration),
+    clearUserInfo: () => clearUserInfo(),
+    navigate: (url) => navigate(url),
+    clearMessage: (msgID) => deleteMessage(msgID),
+  };
   const presenterRef = useRef<LogoutPresenter | null>(null);
   if (!presenterRef.current) {
-    presenterRef.current = new LogoutPresenter()
+    presenterRef.current = props.presenterFactory(view);
   }
 
   const logOut = async () => {
-    const loggingOutToastId = displayInfoMessage("Logging Out...", 0);
-
-    try {
-      await presenterRef.current!.logout(authToken!);
-
-      deleteMessage(loggingOutToastId);
-      clearUserInfo();
-      navigate("/login");
-    } catch (error) {
-      displayErrorMessage(
-        `Failed to log user out because of exception: ${error}`
-      );
-    }
+    presenterRef.current!.logout(authToken!)
   };
 
   return (
