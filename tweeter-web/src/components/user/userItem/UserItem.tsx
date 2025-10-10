@@ -1,6 +1,9 @@
-import { Link } from "react-router-dom";
+import { useRef } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { User } from "tweeter-shared";
-import { useUserNavigation } from "../UserNavHook";
+import { UserNavPresenter } from "../../../presenter/user/UserNavPresenter";
+import { useMessageActions } from "../../toaster/MessageHooks";
+import { useUserActions, useUserContext } from "../userInfo/UserInfoHooks";
 
 interface Props {
   user: User;
@@ -8,7 +11,31 @@ interface Props {
 }
 
 const UserItem = (props: Props) => {
-  const navigateToUser = useUserNavigation(props.featurePath) // FIXME: ???
+  const { setDisplayedUser } = useUserActions();
+  const { displayErrorMessage } = useMessageActions();
+  const navigate = useNavigate();
+  const { displayedUser, authToken } = useUserContext();
+
+  const navView = {
+    navigate: navigate,
+    displayErrorMessage: displayErrorMessage,
+    setDisplayedUser: setDisplayedUser,
+  };
+  const navPresenterRef = useRef<UserNavPresenter | null>(null);
+  if (!navPresenterRef.current) {
+    navPresenterRef.current = new UserNavPresenter(navView);
+  }
+
+  const handleClickUser = async (event: React.MouseEvent) => {
+    event.preventDefault();
+    const target = event.currentTarget.textContent!;
+    navPresenterRef.current!.navigateToUser(
+      authToken!,
+      displayedUser,
+      props.featurePath,
+      target
+    );
+  };
 
   return (
     <div className="col bg-light mx-0 px-0">
@@ -30,7 +57,7 @@ const UserItem = (props: Props) => {
               -{" "}
               <Link
                 to={`${props.featurePath}/${props.user.alias}`}
-                onClick={navigateToUser}
+                onClick={handleClickUser}
               >
                 {props.user.alias}
               </Link>

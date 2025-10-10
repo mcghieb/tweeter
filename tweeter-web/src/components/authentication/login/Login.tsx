@@ -7,7 +7,7 @@ import useCredentials from "../CredentialHooks";
 import UserNamePasswordLayout from "../UsernamePasswordLayout";
 import { useMessageActions } from "../../toaster/MessageHooks";
 import { useUserActions } from "../../user/userInfo/UserInfoHooks";
-import { LoginPresenter, LoginView } from "../../../presenter/LoginPresenter";
+import { LoginView, LoginPresenter } from "../../../presenter/authentication/LoginPresenter";
 
 interface Props {
   originalUrl?: string;

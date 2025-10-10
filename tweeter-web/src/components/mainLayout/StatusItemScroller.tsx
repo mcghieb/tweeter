@@ -7,7 +7,7 @@ import { useUserContext } from "../user/userInfo/UserInfoHooks";
 import {
   PostItemView,
   PostItemPresenter,
-} from "../../presenter/PostItemPresenter";
+} from "../../presenter/mainLayout/PostItemPresenter";
 
 interface Props {
   featureDescription: string;

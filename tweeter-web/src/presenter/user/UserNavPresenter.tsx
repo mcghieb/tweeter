@@ -1,6 +1,6 @@
 import { NavigateFunction } from "react-router-dom";
 import { AuthToken, User } from "tweeter-shared";
-import { UserService } from "../model.service/UserService";
+import { UserService } from "../../model.service/UserService";
 
 export interface UserNavView {
   navigate: NavigateFunction;
@@ -34,7 +34,7 @@ export class UserNavPresenter {
 
       if (toUser) {
         if (!toUser.equals(currentDisplayedUser!)) {
-          this._view.setDisplayedUser(toUser)
+          this._view.setDisplayedUser(toUser);
           this._view.navigate(`${featurePath}/${toUser.alias}`);
         }
       }

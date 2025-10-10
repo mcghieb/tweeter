@@ -5,10 +5,7 @@ import { useParams } from "react-router-dom";
 import UserItem from "../user/userItem/UserItem";
 import { useMessageActions } from "../toaster/MessageHooks";
 import { useUserActions, useUserContext } from "../user/userInfo/UserInfoHooks";
-import {
-  UserItemPresenter,
-  UserItemView,
-} from "../../presenter/UserItemPresenter";
+import { UserItemView, UserItemPresenter } from "../../presenter/mainLayout/UserItemPresenter";
 
 interface Props {
   featureURL: string;

@@ -5,7 +5,7 @@ import { useUserContext } from "../user/userInfo/UserInfoHooks";
 import {
   PostStatusPresenter,
   PostStatusView,
-} from "../../presenter/PostStatusPresenter";
+} from "../../presenter/postStatus/PostStatusPresenter";
 
 interface Props {
   presenterFactory: (view: PostStatusView) => PostStatusPresenter;

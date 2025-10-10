@@ -9,7 +9,7 @@ import { useUserActions } from "../../user/userInfo/UserInfoHooks";
 import {
   RegisterPresenter,
   RegisterView,
-} from "../../../presenter/RegisterPresenter";
+} from "../../../presenter/authentication/RegisterPresenter";
 
 interface Props {
   presenterFactory: (view: RegisterView) => RegisterPresenter;

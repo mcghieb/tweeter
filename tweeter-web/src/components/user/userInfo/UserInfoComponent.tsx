@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AuthToken, User } from "tweeter-shared";
 import { useMessageActions } from "../../toaster/MessageHooks";
 import { useUserActions, useUserContext } from "./UserInfoHooks";
-import { UserInfoPresenter, UserInfoView } from "../../../presenter/UserInfoPresenter";
+import { UserInfoView, UserInfoPresenter } from "../../../presenter/user/UserInfoPresenter";
 
 interface Props {
   presenterFactory: (view: UserInfoView) => UserInfoPresenter

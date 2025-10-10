@@ -1,5 +1,5 @@
 import { User, AuthToken } from "tweeter-shared";
-import { UserService } from "../model.service/UserService";
+import { UserService } from "../../model.service/UserService";
 import { ChangeEvent } from "react";
 import { Buffer } from "buffer";
 
@@ -27,7 +27,7 @@ export class RegisterPresenter {
     this._userService = new UserService();
     this._view = view;
 
-    this.register = this.register.bind(this)
+    this.register = this.register.bind(this);
   }
 
   public set firstName(value: string) {

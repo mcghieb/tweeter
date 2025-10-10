@@ -5,7 +5,7 @@ import Image from "react-bootstrap/Image";
 import { useMessageActions } from "../toaster/MessageHooks";
 import { useUserActions, useUserContext } from "../user/userInfo/UserInfoHooks";
 import { useRef } from "react";
-import { LogoutPresenter, LogoutView } from "../../presenter/LogoutPresenter";
+import { LogoutView, LogoutPresenter } from "../../presenter/authentication/LogoutPresenter";
 
 interface Props {
   presenterFactory: (view: LogoutView) => LogoutPresenter;

@@ -1,4 +1,7 @@
-import { OathChipPresenter, OathChipView } from "../../presenter/OathChipPresenter";
+import {
+  OathChipPresenter,
+  OathChipView,
+} from "../../presenter/authentication/OathChipPresenter";
 import OathChips from "./OathChips";
 
 interface Props {
@@ -32,7 +35,11 @@ const AuthenticationFormLayout = (props: Props) => {
           <h1 className="h4 mb-3 fw-normal">Or</h1>
           <h1 className="h5 mb-3 fw-normal">{props.oAuthHeading}</h1>
 
-          <OathChips presenterFactory={(view: OathChipView) =>  new OathChipPresenter(view) }/>
+          <OathChips
+            presenterFactory={(view: OathChipView) =>
+              new OathChipPresenter(view)
+            }
+          />
 
           <div className="checkbox mb-3">
             <label>

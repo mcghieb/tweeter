@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Status, Type } from "tweeter-shared";
-import { UserNavPresenter } from "../../presenter/UserNavPresenter";
+import { UserNavPresenter } from "../../presenter/user/UserNavPresenter";
 import { useRef } from "react";
 import { useMessageActions } from "../toaster/MessageHooks";
 import { useUserActions, useUserContext } from "../user/userInfo/UserInfoHooks";
@@ -27,11 +27,16 @@ const Post = (props: Props) => {
   }
 
   const handleClickUser = async (event: React.MouseEvent) => {
-    event.preventDefault()
+    event.preventDefault();
     const target = event.currentTarget.textContent!;
-    navPresenterRef.current!.navigateToUser(authToken!, displayedUser, props.featurePath, target)
-  }
-  
+    navPresenterRef.current!.navigateToUser(
+      authToken!,
+      displayedUser,
+      props.featurePath,
+      target
+    );
+  };
+
   return (
     <>
       {props.status.segments.map((segment, index) =>

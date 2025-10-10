@@ -13,14 +13,17 @@ import Toaster from "./components/toaster/Toaster";
 import UserItemScroller from "./components/mainLayout/UserItemScroller";
 import StatusItemScroller from "./components/mainLayout/StatusItemScroller";
 import { useUserContext } from "./components/user/userInfo/UserInfoHooks";
-import { FolloweePresenter } from "./presenter/FolloweePresenter";
-import { UserItemView } from "./presenter/UserItemPresenter";
-import { FollowerPresenter } from "./presenter/FollowerPresenter";
-import { FeedItemPresenter } from "./presenter/FeedItemPresenter";
-import { PostItemView } from "./presenter/PostItemPresenter";
-import { StoryItemPresenter } from "./presenter/StoryItemPresenter";
-import { LoginView, LoginPresenter } from "./presenter/LoginPresenter";
-import { RegisterPresenter, RegisterView } from "./presenter/RegisterPresenter";
+import { FolloweePresenter } from "./presenter/user/FolloweePresenter";
+import { FollowerPresenter } from "./presenter/user/FollowerPresenter";
+import { FeedItemPresenter } from "./presenter/postItem/FeedItemPresenter";
+import { PostItemView } from "./presenter/mainLayout/PostItemPresenter";
+import { StoryItemPresenter } from "./presenter/postItem/StoryItemPresenter";
+import {
+  RegisterPresenter,
+  RegisterView,
+} from "./presenter/authentication/RegisterPresenter";
+import { LoginView, LoginPresenter } from "./presenter/authentication/LoginPresenter";
+import { UserItemView } from "./presenter/mainLayout/UserItemPresenter";
 
 const App = () => {
   const { currentUser, authToken } = useUserContext();
@@ -115,14 +118,29 @@ const AuthenticatedRoutes = () => {
 
 const UnauthenticatedRoutes = () => {
   const location = useLocation();
-  const loginPresenterFactory = (view: LoginView) => new LoginPresenter(view)
-  const registerPresenterFactory = (view: RegisterView) => new RegisterPresenter(view)
+  const loginPresenterFactory = (view: LoginView) => new LoginPresenter(view);
+  const registerPresenterFactory = (view: RegisterView) =>
+    new RegisterPresenter(view);
 
   return (
     <Routes>
-      <Route path="/login" element={<Login presenterFactory={loginPresenterFactory}/>} />
-      <Route path="/register" element={<Register presenterFactory={registerPresenterFactory} />} />
-      <Route path="*" element={<Login presenterFactory={loginPresenterFactory} originalUrl={location.pathname} />} />
+      <Route
+        path="/login"
+        element={<Login presenterFactory={loginPresenterFactory} />}
+      />
+      <Route
+        path="/register"
+        element={<Register presenterFactory={registerPresenterFactory} />}
+      />
+      <Route
+        path="*"
+        element={
+          <Login
+            presenterFactory={loginPresenterFactory}
+            originalUrl={location.pathname}
+          />
+        }
+      />
     </Routes>
   );
 };

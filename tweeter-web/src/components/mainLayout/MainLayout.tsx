@@ -3,23 +3,36 @@ import { Outlet } from "react-router-dom";
 import AppNavbar from "../appNavbar/AppNavbar";
 import PostStatus from "../postStatus/PostStatus";
 import UserInfo from "../user/userInfo/UserInfoComponent";
-import { PostStatusPresenter, PostStatusView } from "../../presenter/PostStatusPresenter";
-import { LogoutPresenter, LogoutView } from "../../presenter/LogoutPresenter";
-import { UserInfoPresenter, UserInfoView } from "../../presenter/UserInfoPresenter";
+import {
+  PostStatusPresenter,
+  PostStatusView,
+} from "../../presenter/postStatus/PostStatusPresenter";
+import { LogoutView, LogoutPresenter } from "../../presenter/authentication/LogoutPresenter";
+import { UserInfoView, UserInfoPresenter } from "../../presenter/user/UserInfoPresenter";
 
 const MainLayout = () => {
   return (
     <>
-      <AppNavbar presenterFactory={(view: LogoutView) => new LogoutPresenter(view)} />
+      <AppNavbar
+        presenterFactory={(view: LogoutView) => new LogoutPresenter(view)}
+      />
       <div className="container mx-auto px-3 w-100">
         <div className="row gx-4">
           <div className="col-4">
             <div className="row gy-4">
               <div className="p-3 mb-4 border rounded bg-light">
-                <UserInfo presenterFactory={(view: UserInfoView) => new UserInfoPresenter(view)} />
+                <UserInfo
+                  presenterFactory={(view: UserInfoView) =>
+                    new UserInfoPresenter(view)
+                  }
+                />
               </div>
               <div className="p-3 border mt-1 rounded bg-light">
-                <PostStatus presenterFactory={(view: PostStatusView) => new PostStatusPresenter(view)}/>
+                <PostStatus
+                  presenterFactory={(view: PostStatusView) =>
+                    new PostStatusPresenter(view)
+                  }
+                />
               </div>
             </div>
           </div>

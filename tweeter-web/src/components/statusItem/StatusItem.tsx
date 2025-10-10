@@ -3,9 +3,9 @@ import { Status } from "tweeter-shared";
 import Post from "./Post";
 import { useEffect, useRef } from "react";
 import { useUserActions, useUserContext } from "../user/userInfo/UserInfoHooks";
-import { StatusItemPresenter } from "../../presenter/StatusItemPresenter";
 import { useMessageActions } from "../toaster/MessageHooks";
-import { UserNavPresenter } from "../../presenter/UserNavPresenter";
+import { UserNavPresenter } from "../../presenter/user/UserNavPresenter";
+import { StatusItemPresenter } from "../../presenter/statusItem/StatusItemPresenter";
 
 interface Props {
   status: Status;
@@ -24,7 +24,7 @@ const StatusItem = (props: Props) => {
     navigate: navigate,
     displayErrorMessage: displayErrorMessage,
     setDisplayedUser: setDisplayedUser,
-  }
+  };
   const navPresenterRef = useRef<UserNavPresenter | null>(null);
   if (!navPresenterRef.current) {
     navPresenterRef.current = new UserNavPresenter(navView);
@@ -42,19 +42,26 @@ const StatusItem = (props: Props) => {
       displayedUserAliasParam &&
       displayedUserAliasParam != displayedUser!.alias
     ) {
-      presenterRef.current!.getUser(authToken!, displayedUserAliasParam!).then((toUser) => {
-        if (toUser) {
-          setDisplayedUser(toUser);
-        }
-      });
+      presenterRef
+        .current!.getUser(authToken!, displayedUserAliasParam!)
+        .then((toUser) => {
+          if (toUser) {
+            setDisplayedUser(toUser);
+          }
+        });
     }
   }, [displayedUserAliasParam]);
 
   const handleClickUser = async (event: React.MouseEvent) => {
-    event.preventDefault()
+    event.preventDefault();
     const target = event.currentTarget.textContent!;
-    navPresenterRef.current!.navigateToUser(authToken!, displayedUser, props.featurePath, target)
-  }
+    navPresenterRef.current!.navigateToUser(
+      authToken!,
+      displayedUser,
+      props.featurePath,
+      target
+    );
+  };
 
   return (
     <div
