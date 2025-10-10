@@ -21,7 +21,7 @@ export class RegisterPresenter {
   private _imageUrl?: string;
   private _imageFileExtension?: string;
   private _rememberMe: boolean = false;
-  private _userImageBytes?: Uint8Array<ArrayBufferLike>;
+  private _userImageBytes?: Uint8Array;
 
   public constructor(view: RegisterView) {
     this._userService = new UserService();
@@ -50,7 +50,7 @@ export class RegisterPresenter {
     this._rememberMe = value;
   }
 
-  private set userImageBytes(bytes: Uint8Array<ArrayBufferLike>) {
+  private set userImageBytes(bytes: Uint8Array) {
     this._userImageBytes = bytes;
   }
 

@@ -1,106 +1,41 @@
-// FIXME: refactor to remove button duplication.
-
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { OverlayTrigger, Tooltip } from "react-bootstrap";
 import { useMessageActions } from "../toaster/MessageHooks";
+import { OathChipPresenter, OathChipView } from "../../presenter/OathChipPresenter";
+import { useRef } from "react";
 
-const OathChips = () => {
+interface Props {
+  presenterFactory: (view: OathChipView) => OathChipPresenter
+}
+
+const OathChips = (props: Props) => {
   const { displayInfoMessage } = useMessageActions();
 
-  const displayInfoMessageWithDarkBackground = (message: string): void => {
-    displayInfoMessage(
-      message,
-      3000,
-      "text-white bg-primary"
-    );
-  };
+  const view: OathChipView = {
+    displayInfoMessage: (message: string, duration = 3000, classes = "text-white bg-primary") => {
+      displayInfoMessage(message, duration, classes);
+    },
+  }
+  const presenterRef = useRef<OathChipPresenter | null>(null);
+  if (!presenterRef.current) {
+    presenterRef.current = props.presenterFactory(view)
+  }
 
   return (
     <div className="text-center mb-3">
-      <button
-        type="button"
-        className="btn btn-link btn-floating mx-1"
-        onClick={() =>
-          displayInfoMessageWithDarkBackground(
-            "Google registration is not implemented."
-          )
-        }
-      >
-        <OverlayTrigger
-          placement="top"
-          overlay={<Tooltip id="googleTooltip">Google</Tooltip>}
-        >
-          <FontAwesomeIcon icon={["fab", "google"]} />
-        </OverlayTrigger>
-      </button>
-
-      <button
-        type="button"
-        className="btn btn-link btn-floating mx-1"
-        onClick={() =>
-          displayInfoMessageWithDarkBackground(
-            "Facebook registration is not implemented."
-          )
-        }
-      >
-        <OverlayTrigger
-          placement="top"
-          overlay={<Tooltip id="facebookTooltip">Facebook</Tooltip>}
-        >
-          <FontAwesomeIcon icon={["fab", "facebook"]} />
-        </OverlayTrigger>
-      </button>
-
-      <button
-        type="button"
-        className="btn btn-link btn-floating mx-1"
-        onClick={() =>
-          displayInfoMessageWithDarkBackground(
-            "Twitter registration is not implemented."
-          )
-        }
-      >
-        <OverlayTrigger
-          placement="top"
-          overlay={<Tooltip id="twitterTooltip">Twitter</Tooltip>}
-        >
-          <FontAwesomeIcon icon={["fab", "twitter"]} />
-        </OverlayTrigger>
-      </button>
-
-      <button
-        type="button"
-        className="btn btn-link btn-floating mx-1"
-        onClick={() =>
-          displayInfoMessageWithDarkBackground(
-            "LinkedIn registration is not implemented."
-          )
-        }
-      >
-        <OverlayTrigger
-          placement="top"
-          overlay={<Tooltip id="linkedInTooltip">LinkedIn</Tooltip>}
-        >
-          <FontAwesomeIcon icon={["fab", "linkedin"]} />
-        </OverlayTrigger>
-      </button>
-
-      <button
-        type="button"
-        className="btn btn-link btn-floating mx-1"
-        onClick={() =>
-          displayInfoMessageWithDarkBackground(
-            "Github registration is not implemented."
-          )
-        }
-      >
-        <OverlayTrigger
-          placement="top"
-          overlay={<Tooltip id="githubTooltip">GitHub</Tooltip>}
-        >
-          <FontAwesomeIcon icon={["fab", "github"]} />
-        </OverlayTrigger>
-      </button>
+      {[
+        { icon: ["fab", "google"], onClick: () => presenterRef.current!.onClickGoogle(), tooltip: "Google" },
+        { icon: ["fab", "facebook"], onClick: () => presenterRef.current!.onClickFacebook(), tooltip: "Facebook" },
+        { icon: ["fab", "twitter"], onClick: () => presenterRef.current!.onClickTwitter(), tooltip: "Twitter" },
+        { icon: ["fab", "linkedin"], onClick: () => presenterRef.current!.onClickLinkedIn(), tooltip: "LinkedIn" },
+        { icon: ["fab", "github"], onClick: () => presenterRef.current!.onClickGitHub(), tooltip: "GitHub" },
+      ].map(({ icon, onClick, tooltip }, i) => (
+        <button key={i} type="button" className="btn btn-link btn-floating mx-1" onClick={onClick}>
+          <OverlayTrigger placement="top" overlay={<Tooltip id={`${tooltip}Tooltip`}>{tooltip}</Tooltip>}>
+            <FontAwesomeIcon icon={icon as any} />
+          </OverlayTrigger>
+        </button>
+      ))}
     </div>
   );
 };

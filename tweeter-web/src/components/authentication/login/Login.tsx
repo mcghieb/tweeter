@@ -82,7 +82,7 @@ const Login = (props: Props) => {
       inputFieldFactory={inputFieldFactory}
       switchAuthenticationMethodFactory={switchAuthenticationMethodFactory}
       setRememberMe={onRememberMeChange}
-      submitButtonDisabled={() => !isSubmitEnabled}
+      submitButtonDisabled={!isSubmitEnabled}
       isLoading={isLoading}
       submit={() => presenterRef.current!.login()}
     />
