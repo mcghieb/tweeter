@@ -1,12 +1,16 @@
 import { AuthToken } from "tweeter-shared";
 import { StatusService } from "../model.service/StatusService";
-import { PAGE_SIZE, StatusItemPresenter, StatusItemView } from "./StatusItemPresenter";
+import {
+  PAGE_SIZE,
+  PostItemPresenter,
+  PostItemView,
+} from "./PostItemPresenter";
 
-export class StoryItemPresenter extends StatusItemPresenter {
+export class StoryItemPresenter extends PostItemPresenter {
   private _service: StatusService;
 
-  constructor(view: StatusItemView) {
-    super(view)
+  constructor(view: PostItemView) {
+    super(view);
     this._service = new StatusService();
   }
 

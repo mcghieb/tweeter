@@ -8,6 +8,7 @@ interface Props {
 }
 
 const Post = (props: Props) => {
+  // FIXME: figure out where this goes?
   const navigateToUser = useUserNavigation(props.featurePath);
 
   return (

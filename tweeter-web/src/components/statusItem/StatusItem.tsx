@@ -1,9 +1,10 @@
 import { Link, useParams } from "react-router-dom";
-import { AuthToken, FakeData, Status, User } from "tweeter-shared";
+import { Status } from "tweeter-shared";
 import Post from "./Post";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useUserActions, useUserContext } from "../user/userInfo/UserInfoHooks";
 import { useUserNavigation } from "../user/UserNavHook";
+import { StatusItemPresenter } from "../../presenter/StatusItemPresenter";
 
 interface Props {
   status: Status;
@@ -17,6 +18,11 @@ const StatusItem = (props: Props) => {
   const { displayedUser, authToken } = useUserContext();
   const { displayedUser: displayedUserAliasParam } = useParams();
 
+  const presenterRef = useRef<StatusItemPresenter | null>(null);
+  if (!presenterRef.current) {
+    presenterRef.current = new StatusItemPresenter();
+  }
+
   // Update the displayed user context variable whenever the displayedUser url parameter changes. This allows browser forward and back buttons to work correctly.
   useEffect(() => {
     if (
@@ -24,21 +30,13 @@ const StatusItem = (props: Props) => {
       displayedUserAliasParam &&
       displayedUserAliasParam != displayedUser!.alias
     ) {
-      getUser(authToken!, displayedUserAliasParam!).then((toUser) => {
+      presenterRef.current!.getUser(authToken!, displayedUserAliasParam!).then((toUser) => {
         if (toUser) {
           setDisplayedUser(toUser);
         }
       });
     }
   }, [displayedUserAliasParam]);
-
-  const getUser = async (
-    authToken: AuthToken,
-    alias: string
-  ): Promise<User | null> => {
-    // TODO: Replace with the result of calling server
-    return FakeData.instance.findUserByAlias(alias);
-  };
 
   return (
     <div

@@ -4,12 +4,15 @@ import InfiniteScroll from "react-infinite-scroll-component";
 import StatusItem from "../statusItem/StatusItem";
 import { useMessageActions } from "../toaster/MessageHooks";
 import { useUserContext } from "../user/userInfo/UserInfoHooks";
-import { StatusItemView, StatusItemPresenter } from "../../presenter/StatusItemPresenter";
+import {
+  PostItemView,
+  PostItemPresenter,
+} from "../../presenter/PostItemPresenter";
 
 interface Props {
   featureDescription: string;
   featureURL: string;
-  presenterFactory: (listener: StatusItemView) => StatusItemPresenter; // returns followee/follower presenter
+  presenterFactory: (listener: PostItemView) => PostItemPresenter; // returns followee/follower presenter
 }
 
 const StatusItemScroller = (props: Props) => {
@@ -23,19 +26,19 @@ const StatusItemScroller = (props: Props) => {
     loadMoreItems();
   }, [displayedUser]);
 
-  const listener: StatusItemView = {
+  const listener: PostItemView = {
     addItems: (newItems: Status[]) =>
       setItems((previousItems) => [...previousItems, ...newItems]),
     displayErrorMessage: displayErrorMessage,
-  }
-  const presenterRef = useRef<StatusItemPresenter | null>(null);
+  };
+  const presenterRef = useRef<PostItemPresenter | null>(null);
   if (!presenterRef.current) {
     presenterRef.current = props.presenterFactory(listener);
   }
 
   const loadMoreItems = async () => {
     presenterRef.current!.loadMoreItems(authToken!, displayedUser!.alias);
-  }
+  };
 
   const reset = async () => {
     setItems(() => []);

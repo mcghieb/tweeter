@@ -17,7 +17,7 @@ import { FolloweePresenter } from "./presenter/FolloweePresenter";
 import { UserItemView } from "./presenter/UserItemPresenter";
 import { FollowerPresenter } from "./presenter/FollowerPresenter";
 import { FeedItemPresenter } from "./presenter/FeedItemPresenter";
-import { StatusItemView } from "./presenter/StatusItemPresenter";
+import { PostItemView } from "./presenter/PostItemPresenter";
 import { StoryItemPresenter } from "./presenter/StoryItemPresenter";
 
 const App = () => {
@@ -58,7 +58,9 @@ const AuthenticatedRoutes = () => {
             <StatusItemScroller
               featureDescription="feed"
               featureURL="/feed"
-              presenterFactory={(view: StatusItemView) => new FeedItemPresenter(view)}
+              presenterFactory={(view: PostItemView) =>
+                new FeedItemPresenter(view)
+              }
             />
           }
         />
@@ -69,7 +71,9 @@ const AuthenticatedRoutes = () => {
             <StatusItemScroller
               featureDescription="story"
               featureURL="/story"
-              presenterFactory={(view: StatusItemView) => new StoryItemPresenter(view)}
+              presenterFactory={(view: PostItemView) =>
+                new StoryItemPresenter(view)
+              }
             />
           }
         />
@@ -79,7 +83,9 @@ const AuthenticatedRoutes = () => {
             <UserItemScroller
               key={`followees-${displayedUser?.alias}`}
               featureURL="/followees"
-              presenterFactory={(view: UserItemView) => new FolloweePresenter(view)}
+              presenterFactory={(view: UserItemView) =>
+                new FolloweePresenter(view)
+              }
             />
           }
         />
@@ -89,7 +95,9 @@ const AuthenticatedRoutes = () => {
             <UserItemScroller
               key={`followers-${displayedUser?.alias}`}
               featureURL="/followers"
-              presenterFactory={(view: UserItemView) => new FollowerPresenter(view)}
+              presenterFactory={(view: UserItemView) =>
+                new FollowerPresenter(view)
+              }
             />
           }
         />
