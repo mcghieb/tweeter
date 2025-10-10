@@ -14,7 +14,6 @@ interface Props {
 const PostStatus = (props: Props) => {
   const { displayInfoMessage, displayErrorMessage, deleteMessage } =
     useMessageActions();
-
   const { currentUser, authToken } = useUserContext();
   const [post, setPost] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -23,7 +22,7 @@ const PostStatus = (props: Props) => {
     showInfoMessage: (msg, duration) => displayInfoMessage(msg, duration),
     showErrorMessage: (msg) => displayErrorMessage(msg),
     clearMessage: (messageID) => deleteMessage(messageID),
-    isLoading: (enable) => setIsLoading(enable),
+    setIsLoading: (enable) => setIsLoading(enable),
     clearPostInput: () => setPost(""),
   };
   const presenterRef = useRef<PostStatusPresenter | null>(null);
@@ -33,16 +32,17 @@ const PostStatus = (props: Props) => {
 
   const submitPost = async (event: React.MouseEvent) => {
     event.preventDefault();
-    presenterRef.current!.postStatus(authToken!, currentUser!, post);
+    presenterRef.current!.postStatus(authToken!, currentUser!);
   };
 
   const clearPost = (event: React.MouseEvent) => {
     event.preventDefault();
-    setPost("");
+    presenterRef.current!.clearPost();
   };
 
-  const checkButtonStatus: () => boolean = () => {
-    return !post.trim() || !authToken || !currentUser;
+  const updatePost = (value: string) => {
+    setPost(value);
+    presenterRef.current!.post = value;
   };
 
   return (
@@ -55,7 +55,7 @@ const PostStatus = (props: Props) => {
           placeholder="What's on your mind?"
           value={post}
           onChange={(event) => {
-            setPost(event.target.value);
+            updatePost(event.target.value);
           }}
         />
       </div>
@@ -64,7 +64,10 @@ const PostStatus = (props: Props) => {
           id="postStatusButton"
           className="btn btn-md btn-primary me-1"
           type="button"
-          disabled={checkButtonStatus()}
+          disabled={presenterRef.current!.isPostDisabled(
+            authToken,
+            currentUser
+          )}
           style={{ width: "8em" }}
           onClick={submitPost}
         >
@@ -82,7 +85,10 @@ const PostStatus = (props: Props) => {
           id="clearStatusButton"
           className="btn btn-md btn-secondary"
           type="button"
-          disabled={checkButtonStatus()}
+          disabled={presenterRef.current!.isPostDisabled(
+            authToken,
+            currentUser
+          )}
           onClick={clearPost}
         >
           Clear
