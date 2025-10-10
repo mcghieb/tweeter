@@ -37,6 +37,7 @@ const PostStatus = () => {
     }
   };
 
+  // FIXME: move this to a service class (even though this doesn't use fake data.)
   const postStatus = async (
     authToken: AuthToken,
     newStatus: Status

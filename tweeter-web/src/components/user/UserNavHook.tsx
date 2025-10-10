@@ -16,6 +16,7 @@ const getUser = async (
   return FakeData.instance.findUserByAlias(alias);
 };
 
+// FIXME: THIS SHOULD GO IN A PRESENTER
 export const useUserNavigation = (featurePath: string) => {
   const navigate = useNavigate();
   const { displayErrorMessage } = useMessageActions();
