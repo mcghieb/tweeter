@@ -13,17 +13,17 @@ import Toaster from "./components/toaster/Toaster";
 import UserItemScroller from "./components/mainLayout/UserItemScroller";
 import StatusItemScroller from "./components/mainLayout/StatusItemScroller";
 import { useUserContext } from "./components/user/userInfo/UserInfoHooks";
-import { FolloweePresenter } from "./presenter/user/FolloweePresenter";
-import { FollowerPresenter } from "./presenter/user/FollowerPresenter";
-import { FeedItemPresenter } from "./presenter/postItem/FeedItemPresenter";
 import { PostItemView } from "./presenter/mainLayout/PostItemPresenter";
-import { StoryItemPresenter } from "./presenter/postItem/StoryItemPresenter";
 import {
   RegisterPresenter,
   RegisterView,
 } from "./presenter/authentication/RegisterPresenter";
 import { LoginView, LoginPresenter } from "./presenter/authentication/LoginPresenter";
 import { UserItemView } from "./presenter/mainLayout/UserItemPresenter";
+import { FeedItemPresenter } from "./presenter/post/postItem/FeedItemPresenter";
+import { StoryItemPresenter } from "./presenter/post/postItem/StoryItemPresenter";
+import { FolloweePresenter } from "./presenter/user/userItem/FolloweePresenter";
+import { FollowerPresenter } from "./presenter/user/userItem/FollowerPresenter";
 
 const App = () => {
   const { currentUser, authToken } = useUserContext();

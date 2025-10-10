@@ -1,10 +1,6 @@
 import { AuthToken } from "tweeter-shared";
-import { StatusService } from "../../model.service/StatusService";
-import {
-  PAGE_SIZE,
-  PostItemPresenter,
-  PostItemView,
-} from "../mainLayout/PostItemPresenter";
+import { StatusService } from "../../../model.service/StatusService";
+import { PostItemPresenter, PostItemView, PAGE_SIZE } from "../../mainLayout/PostItemPresenter";
 
 export class FeedItemPresenter extends PostItemPresenter {
   private _service: StatusService;

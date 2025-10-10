@@ -2,10 +2,7 @@ import "./PostStatus.css";
 import { useRef, useState } from "react";
 import { useMessageActions } from "../toaster/MessageHooks";
 import { useUserContext } from "../user/userInfo/UserInfoHooks";
-import {
-  PostStatusPresenter,
-  PostStatusView,
-} from "../../presenter/postStatus/PostStatusPresenter";
+import { PostStatusView, PostStatusPresenter } from "../../presenter/post/PostStatusPresenter";
 
 interface Props {
   presenterFactory: (view: PostStatusView) => PostStatusPresenter;

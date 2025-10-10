@@ -3,12 +3,10 @@ import { Outlet } from "react-router-dom";
 import AppNavbar from "../appNavbar/AppNavbar";
 import PostStatus from "../postStatus/PostStatus";
 import UserInfo from "../user/userInfo/UserInfoComponent";
-import {
-  PostStatusPresenter,
-  PostStatusView,
-} from "../../presenter/postStatus/PostStatusPresenter";
+
 import { LogoutView, LogoutPresenter } from "../../presenter/authentication/LogoutPresenter";
 import { UserInfoView, UserInfoPresenter } from "../../presenter/user/UserInfoPresenter";
+import { PostStatusView, PostStatusPresenter } from "../../presenter/post/PostStatusPresenter";
 
 const MainLayout = () => {
   return (
