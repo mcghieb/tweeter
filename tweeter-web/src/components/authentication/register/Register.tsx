@@ -1,11 +1,9 @@
 import "./Register.css";
 import "bootstrap/dist/css/bootstrap.css";
-import { ChangeEvent, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthenticationFormLayout from "../AuthenticationFormLayout";
-import { Buffer } from "buffer";
 import UserNamePasswordLayout from "../UsernamePasswordLayout";
-import useCredentials from "../CredentialHooks";
 import { useMessageActions } from "../../toaster/MessageHooks";
 import { useUserActions } from "../../user/userInfo/UserInfoHooks";
 import {
@@ -18,13 +16,7 @@ interface Props {
 }
 
 const Register = (props: Props) => {
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const { alias, setAlias, password, setPassword } = useCredentials();
-  const [imageBytes, setImageBytes] = useState<Uint8Array>(new Uint8Array());
   const [imageUrl, setImageUrl] = useState<string>("");
-  const [imageFileExtension, setImageFileExtension] = useState<string>("");
-  const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   const navigate = useNavigate();
@@ -37,80 +29,23 @@ const Register = (props: Props) => {
     navigateToFeed: (userAlias: string) => navigate(`/feed/${userAlias}`),
     updateUserInfo: (user, authToken, remember) =>
       updateUserInfo(user, user, authToken, remember),
+    setImageUrl: setImageUrl,
   };
   const presenterRef = useRef<RegisterPresenter | null>(null);
   if (!presenterRef.current) {
     presenterRef.current = props.presenterFactory(view);
   }
 
-  const checkSubmitButtonStatus = (): boolean => {
-    return (
-      !firstName ||
-      !lastName ||
-      !alias ||
-      !password ||
-      !imageUrl ||
-      !imageFileExtension
-    );
+  const updateAlias = (value: string) => {
+    presenterRef.current!.alias = value;
   };
 
-  const registerOnEnter = (event: React.KeyboardEvent<HTMLElement>) => {
-    if (event.key == "Enter" && !checkSubmitButtonStatus()) {
-      doRegister();
-    }
+  const updatePassword = (value: string) => {
+    presenterRef.current!.password = value;
   };
 
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    handleImageFile(file);
-  };
-
-  const handleImageFile = (file: File | undefined) => {
-    if (file) {
-      setImageUrl(URL.createObjectURL(file));
-
-      const reader = new FileReader();
-      reader.onload = (event: ProgressEvent<FileReader>) => {
-        const imageStringBase64 = event.target?.result as string;
-
-        // Remove unnecessary file metadata from the start of the string.
-        const imageStringBase64BufferContents =
-          imageStringBase64.split("base64,")[1];
-
-        const bytes: Uint8Array = Buffer.from(
-          imageStringBase64BufferContents,
-          "base64"
-        );
-
-        setImageBytes(bytes);
-      };
-      reader.readAsDataURL(file);
-
-      // Set image file extension (and move to a separate method)
-      const fileExtension = getFileExtension(file);
-      if (fileExtension) {
-        setImageFileExtension(fileExtension);
-      }
-    } else {
-      setImageUrl("");
-      setImageBytes(new Uint8Array());
-    }
-  };
-
-  const getFileExtension = (file: File): string | undefined => {
-    return file.name.split(".").pop();
-  };
-
-  const doRegister = async () => {
-    await presenterRef.current!.register(
-      firstName,
-      lastName,
-      alias,
-      password,
-      imageBytes,
-      imageFileExtension,
-      rememberMe
-    );
+  const updateRememberMe = (value: boolean) => {
+    presenterRef.current!.rememberMe = value;
   };
 
   const inputFieldFactory = () => {
@@ -123,8 +58,10 @@ const Register = (props: Props) => {
             size={50}
             id="firstNameInput"
             placeholder="First Name"
-            onKeyDown={registerOnEnter}
-            onChange={(event) => setFirstName(event.target.value)}
+            onKeyDown={(e) => presenterRef.current!.keydown(e)}
+            onChange={(event) =>
+              (presenterRef.current!.firstName = event.target.value)
+            }
           />
           <label htmlFor="firstNameInput">First Name</label>
         </div>
@@ -136,16 +73,18 @@ const Register = (props: Props) => {
             size={50}
             id="lastNameInput"
             placeholder="Last Name"
-            onKeyDown={registerOnEnter}
-            onChange={(event) => setLastName(event.target.value)}
+            onKeyDown={(e) => presenterRef.current!.keydown(e)}
+            onChange={(event) =>
+              (presenterRef.current!.lastName = event.target.value)
+            }
           />
           <label htmlFor="lastNameInput">Last Name</label>
         </div>
 
         <UserNamePasswordLayout
-          keyDownEvent={registerOnEnter}
-          setAlias={setAlias}
-          setPassword={setPassword}
+          keyDownEvent={(e) => presenterRef.current!.keydown(e)}
+          setAlias={updateAlias}
+          setPassword={updatePassword}
         />
 
         <div className="form-floating mb-3">
@@ -153,8 +92,8 @@ const Register = (props: Props) => {
             type="file"
             className="d-inline-block py-5 px-4 form-control bottom"
             id="imageFileInput"
-            onKeyDown={registerOnEnter}
-            onChange={handleFileChange}
+            onKeyDown={(e) => presenterRef.current!.keydown(e)}
+            onChange={(e) => presenterRef.current!.handleFileChange(e)}
           />
           {imageUrl.length > 0 && (
             <>
@@ -182,10 +121,10 @@ const Register = (props: Props) => {
       oAuthHeading="Register with:"
       inputFieldFactory={inputFieldFactory}
       switchAuthenticationMethodFactory={switchAuthenticationMethodFactory}
-      setRememberMe={setRememberMe}
-      submitButtonDisabled={checkSubmitButtonStatus}
+      setRememberMe={updateRememberMe}
+      submitButtonDisabled={!presenterRef.current!.isFormComplete()}
       isLoading={isLoading}
-      submit={doRegister}
+      submit={presenterRef.current!.register}
     />
   );
 };
