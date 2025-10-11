@@ -1,6 +1,8 @@
 import { AuthToken, User } from "tweeter-shared";
 import { UserService } from "../../model.service/UserService";
 
+export const PAGE_SIZE = 10
+
 export interface UserItemView {
   addItems: (newItems: User[]) => void;
   displayErrorMessage: (message: string) => void;
