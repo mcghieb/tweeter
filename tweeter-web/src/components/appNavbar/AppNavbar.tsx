@@ -20,11 +20,11 @@ const AppNavbar = (props: Props) => {
     useMessageActions();
 
   const view: LogoutView = {
-    showErrorMessage: (msg) => displayErrorMessage(msg),
-    showInfoMessage: (msg, duration) => displayInfoMessage(msg, duration),
+    displayErrorMessage: (msg) => displayErrorMessage(msg),
+    displayInfoMessage: (msg, duration) => displayInfoMessage(msg, duration),
     clearUserInfo: () => clearUserInfo(),
     navigate: (url) => navigate(url),
-    clearMessage: (msgID) => deleteMessage(msgID),
+    deleteMessage: (msgID) => deleteMessage(msgID),
   };
   const presenterRef = useRef<LogoutPresenter | null>(null);
   if (!presenterRef.current) {

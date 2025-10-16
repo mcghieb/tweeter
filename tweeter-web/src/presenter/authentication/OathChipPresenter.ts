@@ -1,9 +1,9 @@
 export interface OathChipView {
-    displayInfoMessage: (
-        message: string,
-        duration: number,
-        bootstrapClasses?: string | undefined
-    ) => void;
+  displayInfoMessage: (
+    message: string,
+    duration: number,
+    bootstrapClasses?: string | undefined
+  ) => void;
 }
 
 export class OathChipPresenter {
@@ -14,17 +14,11 @@ export class OathChipPresenter {
   }
 
   public onClickGoogle() {
-    this._view.displayInfoMessage(
-      "Google registration is not implemented.",
-      3000,
-    );
+    this.communicate(() => "Google registration is not implemented.")
   }
 
   public onClickFacebook() {
-    this._view.displayInfoMessage(
-      "Facebook registration is not implemented.",
-      3000,
-    );
+    this.communicate(() => "Facebook registration is not implemented.")
   }
 
   public onClickTwitter() {
@@ -42,9 +36,13 @@ export class OathChipPresenter {
   }
 
   public onClickGitHub() {
+    this.communicate(() => "GitHub registration is not implemented.")
+  }
+
+  private communicate(getMsg: () => string) {
     this._view.displayInfoMessage(
-      "GitHub registration is not implemented.",
-      3000,
-    );
+      getMsg(),
+      3000
+    )
   }
 }

@@ -5,11 +5,12 @@ import { useParams } from "react-router-dom";
 import UserItem from "../user/userItem/UserItem";
 import { useMessageActions } from "../toaster/MessageHooks";
 import { useUserActions, useUserContext } from "../user/userInfo/UserInfoHooks";
-import { UserItemView, UserItemPresenter } from "../../presenter/mainLayout/UserItemPresenter";
+import { UserItemPresenter } from "../../presenter/mainLayout/UserItemPresenter";
+import { PagedItemView } from "../../presenter/PagedItemPresenter";
 
 interface Props {
   featureURL: string;
-  presenterFactory: (listener: UserItemView) => UserItemPresenter; // returns followee/follower presenter
+  presenterFactory: (listener: PagedItemView<User>) => UserItemPresenter; // returns followee/follower presenter
 }
 
 const UserItemScroller = (props: Props) => {
@@ -19,7 +20,7 @@ const UserItemScroller = (props: Props) => {
   const { setDisplayedUser } = useUserActions();
   const { displayedUser: displayedUserAliasParam } = useParams();
 
-  const listener: UserItemView = {
+  const listener: PagedItemView<User> = {
     addItems: (newItems: User[]) =>
       setItems((previousItems) => [...previousItems, ...newItems]),
     displayErrorMessage: displayErrorMessage,
@@ -36,7 +37,7 @@ const UserItemScroller = (props: Props) => {
       displayedUserAliasParam &&
       displayedUserAliasParam != displayedUser!.alias
     ) {
-      presenterRef.current!.getUser(authToken, displayedUser!.alias).then((toUser) => {
+      presenterRef.current!.getUser(authToken, displayedUser!.alias).then((toUser: User | null) => {
         if (toUser) {
           setDisplayedUser(toUser);
         }

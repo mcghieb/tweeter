@@ -1,18 +1,16 @@
 import { Status } from "tweeter-shared";
 import { useState, useEffect, useRef } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
-import StatusItem from "../statusItem/StatusItem";
+import AmbiguousItem from "../statusItem/AmbiguousItem";
 import { useMessageActions } from "../toaster/MessageHooks";
 import { useUserContext } from "../user/userInfo/UserInfoHooks";
-import {
-  PostItemView,
-  PostItemPresenter,
-} from "../../presenter/mainLayout/PostItemPresenter";
+import { StatusItemPresenter, } from "../../presenter/mainLayout/StatusItemPresenter";
+import { PagedItemView } from "../../presenter/PagedItemPresenter";
 
 interface Props {
   featureDescription: string;
   featureURL: string;
-  presenterFactory: (listener: PostItemView) => PostItemPresenter; // returns followee/follower presenter
+  presenterFactory: (listener: PagedItemView<Status>) => StatusItemPresenter; // returns followee/follower presenter
 }
 
 const StatusItemScroller = (props: Props) => {
@@ -26,12 +24,12 @@ const StatusItemScroller = (props: Props) => {
     loadMoreItems();
   }, [displayedUser]);
 
-  const listener: PostItemView = {
+  const listener: PagedItemView<Status> = {
     addItems: (newItems: Status[]) =>
       setItems((previousItems) => [...previousItems, ...newItems]),
     displayErrorMessage: displayErrorMessage,
   };
-  const presenterRef = useRef<PostItemPresenter | null>(null);
+  const presenterRef = useRef<StatusItemPresenter | null>(null);
   if (!presenterRef.current) {
     presenterRef.current = props.presenterFactory(listener);
   }
@@ -55,7 +53,7 @@ const StatusItemScroller = (props: Props) => {
         loader={<h4>Loading...</h4>}
       >
         {items.map((item, index) => (
-          <StatusItem
+          <AmbiguousItem
             key={`status-${index}`}
             status={item}
             index={index}

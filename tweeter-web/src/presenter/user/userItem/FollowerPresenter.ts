@@ -1,33 +1,13 @@
-import { AuthToken } from "tweeter-shared";
-import { FollowService } from "../../../model.service/FollowService";
-import { PAGE_SIZE, UserItemPresenter, UserItemView } from "../../mainLayout/UserItemPresenter";
+import { AuthToken, User } from "tweeter-shared";
+import { UserItemPresenter } from "../../mainLayout/UserItemPresenter";
+import { PAGE_SIZE } from "../../PagedItemPresenter";
 
-// FIXME: lots of duplication between this and FolloweePresenter.ts (M2B)
 export class FollowerPresenter extends UserItemPresenter {
-  private service: FollowService;
-
-  public constructor(view: UserItemView) {
-    super(view);
-    this.service = new FollowService();
+  protected getItemDescription(): string {
+    return 'load followers';
   }
 
-  public async loadMoreItems(authToken: AuthToken, userAlias: string) {
-    try {
-      const [newItems, hasMore] = await this.service.loadMoreFollowers(
-        authToken!,
-        userAlias,
-        PAGE_SIZE,
-        this.lastItem
-      );
-
-      this.hasMoreItems = hasMore;
-      this.lastItem =
-        newItems.length > 0 ? newItems[newItems.length - 1] : null;
-      this.view.addItems(newItems);
-    } catch (error) {
-      this.view.displayErrorMessage(
-        `Failed to load followers because of exception: ${error}`
-      );
-    }
+  protected getMoreItems(authToken: AuthToken, userAlias: string): Promise<[User[], boolean]> {
+    return this.service.loadMoreFollowers(authToken, userAlias, PAGE_SIZE, this.lastItem)
   }
 }

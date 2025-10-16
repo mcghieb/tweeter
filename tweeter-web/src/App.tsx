@@ -1,27 +1,18 @@
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Status, User } from "tweeter-shared";
 import "./App.css";
-import {
-  BrowserRouter,
-  Navigate,
-  Route,
-  Routes,
-  useLocation,
-} from "react-router-dom";
 import Login from "./components/authentication/login/Login";
 import Register from "./components/authentication/register/Register";
 import MainLayout from "./components/mainLayout/MainLayout";
-import Toaster from "./components/toaster/Toaster";
-import UserItemScroller from "./components/mainLayout/UserItemScroller";
 import StatusItemScroller from "./components/mainLayout/StatusItemScroller";
+import UserItemScroller from "./components/mainLayout/UserItemScroller";
+import Toaster from "./components/toaster/Toaster";
 import { useUserContext } from "./components/user/userInfo/UserInfoHooks";
-import { PostItemView } from "./presenter/mainLayout/PostItemPresenter";
-import {
-  RegisterPresenter,
-  RegisterView,
-} from "./presenter/authentication/RegisterPresenter";
-import { LoginView, LoginPresenter } from "./presenter/authentication/LoginPresenter";
-import { UserItemView } from "./presenter/mainLayout/UserItemPresenter";
-import { FeedItemPresenter } from "./presenter/post/postItem/FeedItemPresenter";
-import { StoryItemPresenter } from "./presenter/post/postItem/StoryItemPresenter";
+import { LoginPresenter, LoginView } from "./presenter/authentication/LoginPresenter";
+import { RegisterPresenter, RegisterView } from "./presenter/authentication/RegisterPresenter";
+import { PagedItemView } from "./presenter/PagedItemPresenter";
+import { FeedPresenter } from "./presenter/post/postItem/FeedPresenter";
+import { StoryPresenter } from "./presenter/post/postItem/StoryPresenter";
 import { FolloweePresenter } from "./presenter/user/userItem/FolloweePresenter";
 import { FollowerPresenter } from "./presenter/user/userItem/FollowerPresenter";
 
@@ -63,8 +54,8 @@ const AuthenticatedRoutes = () => {
             <StatusItemScroller
               featureDescription="feed"
               featureURL="/feed"
-              presenterFactory={(view: PostItemView) =>
-                new FeedItemPresenter(view)
+              presenterFactory={(view: PagedItemView<Status>) =>
+                new FeedPresenter(view)
               }
             />
           }
@@ -76,8 +67,8 @@ const AuthenticatedRoutes = () => {
             <StatusItemScroller
               featureDescription="story"
               featureURL="/story"
-              presenterFactory={(view: PostItemView) =>
-                new StoryItemPresenter(view)
+              presenterFactory={(view: PagedItemView<Status>) =>
+                new StoryPresenter(view)
               }
             />
           }
@@ -88,7 +79,7 @@ const AuthenticatedRoutes = () => {
             <UserItemScroller
               key={`followees-${displayedUser?.alias}`}
               featureURL="/followees"
-              presenterFactory={(view: UserItemView) =>
+              presenterFactory={(view: PagedItemView<User>) =>
                 new FolloweePresenter(view)
               }
             />
@@ -100,7 +91,7 @@ const AuthenticatedRoutes = () => {
             <UserItemScroller
               key={`followers-${displayedUser?.alias}`}
               featureURL="/followers"
-              presenterFactory={(view: UserItemView) =>
+              presenterFactory={(view: PagedItemView<User>) =>
                 new FollowerPresenter(view)
               }
             />

@@ -1,6 +1,7 @@
 import { AuthToken, Status, FakeData } from "tweeter-shared";
+import { Service } from "./Service";
 
-export class StatusService {
+export class StatusService implements Service {
   public async loadMoreStoryItems(
     authToken: AuthToken,
     userAlias: string,
@@ -21,7 +22,7 @@ export class StatusService {
     return FakeData.instance.getPageOfStatuses(lastItem, pageSize);
   }
 
-  public async postStatus (
+  public async postStatus(
     authToken: AuthToken,
     newStatus: Status
   ): Promise<void> {

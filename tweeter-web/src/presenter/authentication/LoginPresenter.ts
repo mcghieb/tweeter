@@ -1,39 +1,20 @@
-import { User, AuthToken } from "tweeter-shared";
-import { UserService } from "../../model.service/UserService";
+import { AuthenticationPresenter, AuthenticationView } from "../AuthenticationPresenter";
 
-export interface LoginView {
-  setLoading(isLoading: boolean): void;
-  showErrorMessage(message: string): void;
-  navigateTo(url: string): void;
-  updateUserSession(
-    user: User,
-    authToken: AuthToken,
-    rememberMe: boolean
-  ): void;
+export interface LoginView extends AuthenticationView {
   updateSubmitButtonState(isEnabled: boolean): void;
 }
 
-export class LoginPresenter {
-  private _userService: UserService;
-  private _view: LoginView;
-  private _alias: string = "";
-  private _password: string = "";
-  private _rememberMe: boolean = false;
-  private _originalUrl?: string;
-
-  public constructor(view: LoginView) {
-    this._userService = new UserService();
-    this._view = view;
-  }
-
+export class LoginPresenter extends AuthenticationPresenter<LoginView> {
   public updateCredentials(alias: string, password: string) {
-    this._alias = alias;
-    this._password = password;
-    this._view.updateSubmitButtonState(!this.checkSubmitButtonStatus());
+    this.alias = alias;
+    this.password = password;
+    this.view.updateSubmitButtonState(!this.checkSubmitButtonStatus());
   }
 
+  // TODO: possibly refactor component to match the RegisterPresenter more...
+  // abstract this in the AuthenticationPresenter
   private checkSubmitButtonStatus(): boolean {
-    return !this._alias || !this._password;
+    return !this.alias || !this.password;
   }
 
   public handleKeyDown(event: React.KeyboardEvent) {
@@ -42,36 +23,28 @@ export class LoginPresenter {
     }
   }
 
-  public setOriginalUrl(url?: string): void {
-    this._originalUrl = url;
-  }
-
   public updateRememberMe(value: boolean) {
-    this._rememberMe = value
+    this.rememberMe = value;
   }
 
   public async login(
     originalUrl?: string,
   ): Promise<void> {
-    try {
-      this._view.setLoading(true);
+    this.doFailureReportingOperation(async () => {
+      this.view.setLoading(true);
 
       // Call into the model
-      const [user, authToken] = await this._userService.login(this._alias, this._password);
+      const [user, authToken] = await this.userService.login(this.alias, this.password);
 
       // Tell the View to update app state
-      this._view.updateUserSession(user, authToken, this._rememberMe);
+      this.view.updateUserSession(user, authToken, this.rememberMe);
 
       // Decide navigation
       const destination = originalUrl ?? `/feed/${user.alias}`;
-      this._view.navigateTo(destination);
-    } catch (error) {
-      this._view.showErrorMessage(
-        `Failed to log user in because of exception: ${error}`
-      );
-    } finally {
-      this._view.setLoading(false);
-    }
+      this.view.navigateTo(destination);
+    }, 'log user in', () => {
+      this.view.setLoading(false);
+    });
   }
-
 }
+

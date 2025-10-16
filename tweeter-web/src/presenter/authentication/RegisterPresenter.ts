@@ -1,32 +1,20 @@
-import { User, AuthToken } from "tweeter-shared";
-import { UserService } from "../../model.service/UserService";
 import { ChangeEvent } from "react";
 import { Buffer } from "buffer";
+import { AuthenticationPresenter, AuthenticationView } from "../AuthenticationPresenter";
 
-export interface RegisterView {
-  setIsLoading(enable: boolean): void;
-  displayErrorMessage(message: string): void;
-  navigateToFeed(userAlias: string): void;
-  updateUserInfo(user: User, authToken: AuthToken, rememberMe: boolean): void;
+export interface RegisterView extends AuthenticationView {
   setImageUrl: React.Dispatch<React.SetStateAction<string>>;
 }
 
-export class RegisterPresenter {
-  private _userService: UserService;
-  private _view: RegisterView;
+export class RegisterPresenter extends AuthenticationPresenter<RegisterView> {
   private _firstName?: string;
   private _lastName?: string;
-  private _alias?: string;
-  private _password?: string;
   private _imageUrl?: string;
   private _imageFileExtension?: string;
-  private _rememberMe: boolean = false;
   private _userImageBytes?: Uint8Array;
 
   public constructor(view: RegisterView) {
-    this._userService = new UserService();
-    this._view = view;
-
+    super(view)
     this.register = this.register.bind(this);
   }
 
@@ -38,32 +26,18 @@ export class RegisterPresenter {
     this._lastName = value;
   }
 
-  public set alias(value: string) {
-    this._alias = value;
-  }
-
-  public set password(value: string) {
-    this._password = value;
-  }
-
-  public set rememberMe(value: boolean) {
-    this._rememberMe = value;
-  }
-
-  private set userImageBytes(bytes: Uint8Array) {
-    this._userImageBytes = bytes;
-  }
-
   private set imageFileExtension(value: string) {
     this._imageFileExtension = value;
   }
 
+  // TODO: possibly refactor component to match the LoginPresenter more...
+  // abstract this in the AuthenticationPresenter
   public isFormComplete() {
     return !!(
       this._firstName ||
       this._lastName ||
-      this._alias ||
-      this._password ||
+      this.alias ||
+      this.password ||
       this._imageUrl ||
       this._imageFileExtension
     );
@@ -82,7 +56,7 @@ export class RegisterPresenter {
 
   private handleImageFile(file: File | undefined) {
     if (file) {
-      this._view.setImageUrl(URL.createObjectURL(file));
+      this.view.setImageUrl(URL.createObjectURL(file));
 
       const reader = new FileReader();
       reader.onload = (event: ProgressEvent<FileReader>) => {
@@ -97,7 +71,7 @@ export class RegisterPresenter {
           "base64"
         );
 
-        this.userImageBytes = bytes;
+        this._userImageBytes = bytes;
       };
       reader.readAsDataURL(file);
 
@@ -107,8 +81,8 @@ export class RegisterPresenter {
         this.imageFileExtension = fileExtension;
       }
     } else {
-      this._view.setImageUrl("");
-      this.userImageBytes = new Uint8Array();
+      this.view.setImageUrl("");
+      this._userImageBytes = new Uint8Array();
     }
   }
 
@@ -117,27 +91,23 @@ export class RegisterPresenter {
   }
 
   public async register(): Promise<void> {
-    try {
-      this._view.setIsLoading(true);
+    this.doFailureReportingOperation(async () => {
+      this.view.setLoading(true);
       if (this.isFormComplete()) {
-        const [user, authToken] = await this._userService.register(
+        const [user, authToken] = await this.userService.register(
           this._firstName!,
           this._lastName!,
-          this._alias!,
-          this._password!,
+          this.alias!,
+          this.password!,
           this._userImageBytes!,
           this._imageFileExtension!
         );
 
-        this._view.navigateToFeed(user.alias);
-        this._view.updateUserInfo(user, authToken, this._rememberMe);
+        this.view.navigateTo(`/feed/${user.alias}`);
+        this.view.updateUserSession(user, authToken, this.rememberMe);
       }
-    } catch (error) {
-      this._view.displayErrorMessage(
-        `Failed to register user because of exception: ${error}`
-      );
-    } finally {
-      this._view.setIsLoading(false);
-    }
+    }, 'register user', () => {
+      this.view.setLoading(false);
+    });
   }
 }

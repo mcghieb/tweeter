@@ -1,6 +1,7 @@
 import { AuthToken, User, FakeData } from "tweeter-shared";
+import { Service } from "./Service";
 
-export class FollowService {
+export class FollowService implements Service {
   public async loadMoreFollowers(
     authToken: AuthToken,
     userAlias: string,
@@ -21,7 +22,7 @@ export class FollowService {
     return FakeData.instance.getPageOfUsers(lastItem, pageSize, userAlias);
   }
 
-  public async getIsFollowerStatus (
+  public async getIsFollowerStatus(
     authToken: AuthToken,
     user: User,
     selectedUser: User
@@ -30,7 +31,7 @@ export class FollowService {
     return FakeData.instance.isFollower();
   };
 
-  public async getFolloweeCount (
+  public async getFolloweeCount(
     authToken: AuthToken,
     user: User
   ): Promise<number> {
@@ -38,7 +39,7 @@ export class FollowService {
     return FakeData.instance.getFolloweeCount(user.alias);
   };
 
-  public async getFollowerCount (
+  public async getFollowerCount(
     authToken: AuthToken,
     user: User
   ): Promise<number> {

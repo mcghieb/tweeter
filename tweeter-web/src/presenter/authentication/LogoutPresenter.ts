@@ -1,35 +1,21 @@
 import { AuthToken } from "tweeter-shared";
-import { UserService } from "../../model.service/UserService";
+import { MessageView } from "../Presenter";
+import { AuthenticationPresenter } from "../AuthenticationPresenter";
 
-export interface LogoutView {
-  showErrorMessage(message: string): void
-  showInfoMessage(message: string, duration: number): string
-  clearUserInfo(): void
-  navigate(url: string): void
-  clearMessage(messageID: string): void
+export interface LogoutView extends MessageView {
+  clearUserInfo(): void;
+  navigate(url: string): void;
 }
-export class LogoutPresenter {
-  private _userService: UserService;
-  private _view: LogoutView
 
-  public constructor(view: LogoutView) {
-    this._userService = new UserService();
-    this._view = view
+export class LogoutPresenter extends AuthenticationPresenter<LogoutView> {
+  public async logout(authToken: AuthToken): Promise<void> {
+    this.doFailureReportingOperation(async () => {
+      const loggingOutToastId = this.view.displayInfoMessage("Logging Out...", 0);
+      await this.userService.logout(authToken)
+
+      this.view.deleteMessage(loggingOutToastId);
+      this.view.clearUserInfo();
+      this.view.navigate("/login");
+    }, 'log user out');
   }
-
-  public async logout (authToken: AuthToken): Promise<void> {
-    const loggingOutToastId = this._view.showInfoMessage("Logging Out...", 0);
-
-    try {
-      await this._userService.logout(authToken)
-
-      this._view.clearMessage(loggingOutToastId);
-      this._view.clearUserInfo();
-      this._view.navigate("/login");
-    } catch (error) {
-      this._view.showErrorMessage(
-        `Failed to log user out because of exception: ${error}`
-      );
-    }
-  };
 }

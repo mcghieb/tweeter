@@ -1,13 +1,14 @@
 import { AuthToken, User } from "tweeter-shared";
 import { UserService } from "../../model.service/UserService";
 
-export class StatusItemPresenter {
+// TODO: rename this to make sense...
+export class AmbiguousPresenter {
   private _userService: UserService;
 
   public constructor() {
     this._userService = new UserService();
   }
-  
+
   public async getUser(
     authToken: AuthToken,
     alias: string

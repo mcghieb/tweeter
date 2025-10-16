@@ -1,14 +1,12 @@
 import { AuthToken, User } from "tweeter-shared";
 import { FollowService } from "../../model.service/FollowService";
+import { MessageView } from "../Presenter";
 
-export interface UserInfoView {
+export interface UserInfoView extends MessageView {
   setIsLoading(enable: boolean): void;
   setFollowerCount(count: number): void;
   setFolloweeCount(count: number): void;
   setIsFollower(isFollower: boolean): void;
-  displayInfoMessage(message: string, duration: number): string;
-  displayErrorMessage(message: string): void;
-  deleteMessage(id: string): void;
 }
 
 export class UserInfoPresenter {
@@ -30,10 +28,10 @@ export class UserInfoPresenter {
         currentUser === displayedUser
           ? false
           : await this._followService.getIsFollowerStatus(
-              authToken,
-              currentUser,
-              displayedUser
-            );
+            authToken,
+            currentUser,
+            displayedUser
+          );
       this._view.setIsFollower(isFollower);
 
       const [followeeCount, followerCount] = await Promise.all([

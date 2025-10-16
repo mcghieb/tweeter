@@ -1,15 +1,12 @@
-import "./Register.css";
 import "bootstrap/dist/css/bootstrap.css";
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import AuthenticationFormLayout from "../AuthenticationFormLayout";
-import UserNamePasswordLayout from "../UsernamePasswordLayout";
+import { RegisterPresenter, RegisterView } from "../../../presenter/authentication/RegisterPresenter";
 import { useMessageActions } from "../../toaster/MessageHooks";
 import { useUserActions } from "../../user/userInfo/UserInfoHooks";
-import {
-  RegisterPresenter,
-  RegisterView,
-} from "../../../presenter/authentication/RegisterPresenter";
+import AuthenticationFormLayout from "../AuthenticationFormLayout";
+import UserNamePasswordLayout from "../UsernamePasswordLayout";
+import "./Register.css";
 
 interface Props {
   presenterFactory: (view: RegisterView) => RegisterPresenter;
@@ -24,11 +21,12 @@ const Register = (props: Props) => {
   const { displayErrorMessage } = useMessageActions();
 
   const view: RegisterView = {
-    setIsLoading: (enable) => setIsLoading(enable),
+    setLoading: (loading) => setIsLoading(loading),
     displayErrorMessage: (message) => displayErrorMessage(message),
-    navigateToFeed: (userAlias: string) => navigate(`/feed/${userAlias}`),
-    updateUserInfo: (user, authToken, remember) =>
-      updateUserInfo(user, user, authToken, remember),
+    navigateTo: (slug: string) => navigate(slug),
+    updateUserSession: (user, authToken, remember) => {
+      updateUserInfo(user, user, authToken, remember);
+    },
     setImageUrl: setImageUrl,
   };
   const presenterRef = useRef<RegisterPresenter | null>(null);

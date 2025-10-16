@@ -1,42 +1,13 @@
 import { AuthToken, User } from "tweeter-shared";
+import { PagedItemPresenter } from "../PagedItemPresenter";
+import { FollowService } from "../../model.service/FollowService";
 import { UserService } from "../../model.service/UserService";
 
-export const PAGE_SIZE = 10
+export abstract class UserItemPresenter extends PagedItemPresenter<User, FollowService> {
+  private _userService = new UserService();
 
-export interface UserItemView {
-  addItems: (newItems: User[]) => void;
-  displayErrorMessage: (message: string) => void;
-}
-
-export abstract class UserItemPresenter {
-  private _view: UserItemView;
-  private _userService: UserService;
-  private _hasMoreItems = true;
-  private _lastItem: User | null = null;
-
-  protected constructor(view: UserItemView) {
-    this._view = view;
-    this._userService = new UserService();
-  }
-
-  protected get view() {
-    return this._view;
-  }
-
-  protected get lastItem() {
-    return this._lastItem;
-  }
-
-  protected set lastItem(value: User | null) {
-    this._lastItem = value;
-  }
-
-  public get hasMoreItems() {
-    return this._hasMoreItems;
-  }
-
-  protected set hasMoreItems(value: boolean) {
-    this._hasMoreItems = value;
+  protected serviceFactory(): FollowService {
+    return new FollowService()
   }
 
   public async getUser(
@@ -46,10 +17,4 @@ export abstract class UserItemPresenter {
     return this._userService.getUser(authToken, alias);
   }
 
-  public abstract loadMoreItems(authToken: AuthToken, userAlias: string): void;
-
-  reset() {
-    this._lastItem = null;
-    this._hasMoreItems = true;
-  }
 }

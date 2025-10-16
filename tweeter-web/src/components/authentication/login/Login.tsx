@@ -25,7 +25,7 @@ const Login = (props: Props) => {
 
   const view: LoginView = {
     setLoading: (loading: boolean) => setIsLoading(loading),
-    showErrorMessage: (msg: string) => displayErrorMessage(msg),
+    displayErrorMessage: (msg: string) => displayErrorMessage(msg),
     navigateTo: (url: string) => navigate(url),
     updateUserSession: (user, authToken, remember) => {
       updateUserInfo(user, user, authToken, remember);
