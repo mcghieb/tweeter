@@ -38,49 +38,41 @@ export class UserInfoPresenter extends Presenter<UserInfoView> {
     }, 'load user info');
   }
 
-  public followUser(
+  private async performFollowAction(
     authToken: AuthToken,
-    userToFollow: User
+    targetUser: User,
+    action: "follow" | "unfollow",
   ): Promise<void> {
+    const isFollowing = action === "follow";
+    const actionText = isFollowing ? "Following" : "Unfollowing";
+
     let toastId = "";
     return this.doFailureReportingOperation(async () => {
       this.view.setIsLoading(true);
-      toastId = this.view.displayInfoMessage(`Following ${userToFollow.name}...`, 0);
+      toastId = this.view.displayInfoMessage(`${actionText} ${targetUser.name}...`, 0);
 
-      await this._followService.follow(authToken, userToFollow);
+      if (isFollowing) {
+        await this._followService.follow(authToken, targetUser);
+      } else {
+        await this._followService.unfollow(authToken, targetUser);
+      }
 
-      const followerCount = await this._followService.getFollowerCount(authToken, userToFollow);
-      const followeeCount = await this._followService.getFolloweeCount(authToken, userToFollow);
+      const [followerCount, followeeCount] = await Promise.all([
+        this._followService.getFollowerCount(authToken, targetUser),
+        this._followService.getFolloweeCount(authToken, targetUser),
+      ]);
 
-      this.view.setIsFollower(true);
+      this.view.setIsFollower(isFollowing);
       this.view.setFollowerCount(followerCount);
       this.view.setFolloweeCount(followeeCount);
-    }, 'follow user', () => {
-      this.view.deleteMessage(toastId);
-      this.view.setIsLoading(false);
-    });
+    }, `${action} user`);
   }
 
-  public async unfollowUser(
-    authToken: AuthToken,
-    userToUnfollow: User
-  ): Promise<void> {
-    let toastId = "";
-    return this.doFailureReportingOperation(async () => {
-      this.view.setIsLoading(true);
-      toastId = this.view.displayInfoMessage(`Unfollowing ${userToUnfollow.name}...`, 0);
+  public async followUser(authToken: AuthToken, targetUser: User) {
+    await this.performFollowAction(authToken, targetUser, "follow")
+  }
 
-      await this._followService.unfollow(authToken, userToUnfollow);
-
-      const followerCount = await this._followService.getFollowerCount(authToken, userToUnfollow);
-      const followeeCount = await this._followService.getFolloweeCount(authToken, userToUnfollow);
-
-      this.view.setIsFollower(false);
-      this.view.setFollowerCount(followerCount);
-      this.view.setFolloweeCount(followeeCount);
-    }, 'unfollow user', () => {
-      this.view.deleteMessage(toastId);
-      this.view.setIsLoading(false);
-    });
+  public async unfollowUser(authToken: AuthToken, targetUser: User) {
+    await this.performFollowAction(authToken, targetUser, "unfollow")
   }
 }
