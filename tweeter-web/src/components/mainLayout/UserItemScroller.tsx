@@ -1,12 +1,12 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
-import { User } from "tweeter-shared";
 import { useParams } from "react-router-dom";
-import UserItem from "../user/userItem/UserItem";
-import { useMessageActions } from "../toaster/MessageHooks";
-import { useUserActions, useUserContext } from "../user/userInfo/UserInfoHooks";
+import { User } from "tweeter-shared";
 import { UserItemPresenter } from "../../presenter/mainLayout/UserItemPresenter";
 import { PagedItemView } from "../../presenter/PagedItemPresenter";
+import { useMessageActions } from "../toaster/MessageHooks";
+import { useUserActions, useUserContext } from "../user/userInfo/UserInfoHooks";
+import UserItem from "../user/userItem/UserItem";
 
 interface Props {
   featureURL: string;

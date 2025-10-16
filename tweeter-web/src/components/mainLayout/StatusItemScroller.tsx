@@ -1,11 +1,11 @@
-import { Status } from "tweeter-shared";
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
-import AmbiguousItem from "../statusItem/AmbiguousItem";
-import { useMessageActions } from "../toaster/MessageHooks";
-import { useUserContext } from "../user/userInfo/UserInfoHooks";
+import { Status } from "tweeter-shared";
 import { StatusItemPresenter, } from "../../presenter/mainLayout/StatusItemPresenter";
 import { PagedItemView } from "../../presenter/PagedItemPresenter";
+import Item from "../statusItem/Item";
+import { useMessageActions } from "../toaster/MessageHooks";
+import { useUserContext } from "../user/userInfo/UserInfoHooks";
 
 interface Props {
   featureDescription: string;
@@ -53,7 +53,7 @@ const StatusItemScroller = (props: Props) => {
         loader={<h4>Loading...</h4>}
       >
         {items.map((item, index) => (
-          <AmbiguousItem
+          <Item
             key={`status-${index}`}
             status={item}
             index={index}

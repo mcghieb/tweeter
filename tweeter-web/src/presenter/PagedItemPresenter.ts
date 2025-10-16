@@ -1,6 +1,5 @@
-import { AuthToken, User } from "tweeter-shared";
+import { AuthToken } from "tweeter-shared";
 import { View, Presenter } from "./Presenter";
-import { UserService } from "../model.service/UserService";
 import { Service } from "../model.service/Service";
 
 export const PAGE_SIZE = 10;

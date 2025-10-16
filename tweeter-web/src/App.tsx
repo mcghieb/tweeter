@@ -4,8 +4,6 @@ import "./App.css";
 import Login from "./components/authentication/login/Login";
 import Register from "./components/authentication/register/Register";
 import MainLayout from "./components/mainLayout/MainLayout";
-import StatusItemScroller from "./components/mainLayout/StatusItemScroller";
-import UserItemScroller from "./components/mainLayout/UserItemScroller";
 import Toaster from "./components/toaster/Toaster";
 import { useUserContext } from "./components/user/userInfo/UserInfoHooks";
 import { LoginPresenter, LoginView } from "./presenter/authentication/LoginPresenter";
@@ -15,6 +13,9 @@ import { FeedPresenter } from "./presenter/post/postItem/FeedPresenter";
 import { StoryPresenter } from "./presenter/post/postItem/StoryPresenter";
 import { FolloweePresenter } from "./presenter/user/userItem/FolloweePresenter";
 import { FollowerPresenter } from "./presenter/user/userItem/FollowerPresenter";
+import ItemScroller from "./components/mainLayout/ItemScroller";
+import Item from "./components/statusItem/Item";
+import UserItem from "./components/user/userItem/UserItem";
 
 const App = () => {
   const { currentUser, authToken } = useUserContext();
@@ -39,6 +40,20 @@ const App = () => {
 
 const AuthenticatedRoutes = () => {
   const { displayedUser } = useUserContext();
+  const renderItem = (status: Status, index: number, featurePath: string) => (
+    <Item
+      status={status}
+      index={index}
+      featurePath={featurePath}
+    />
+  )
+
+  const renderUserItem = (user: User, index: number, featurePath: string) => (
+    <UserItem
+      user={user}
+      featurePath={featurePath}
+    />
+  )
 
   return (
     <Routes>
@@ -51,12 +66,11 @@ const AuthenticatedRoutes = () => {
           key={`feed-${displayedUser?.alias}`}
           path="feed/:displayedUser"
           element={
-            <StatusItemScroller
-              featureDescription="feed"
+            <ItemScroller
               featureURL="/feed"
-              presenterFactory={(view: PagedItemView<Status>) =>
-                new FeedPresenter(view)
-              }
+              handleUserParams={false}
+              presenterFactory={(view: PagedItemView<Status>) => new FeedPresenter(view)}
+              renderItem={renderItem}
             />
           }
         />
@@ -64,36 +78,39 @@ const AuthenticatedRoutes = () => {
           key={`story-${displayedUser?.alias}`}
           path="story/:displayedUser"
           element={
-            <StatusItemScroller
-              featureDescription="story"
+            <ItemScroller
               featureURL="/story"
-              presenterFactory={(view: PagedItemView<Status>) =>
-                new StoryPresenter(view)
-              }
+              handleUserParams={false}
+              presenterFactory={(view: PagedItemView<Status>) => new StoryPresenter(view)}
+              renderItem={renderItem}
             />
           }
         />
         <Route
           path="followees/:displayedUser"
           element={
-            <UserItemScroller
+            <ItemScroller
               key={`followees-${displayedUser?.alias}`}
               featureURL="/followees"
+              handleUserParams={true}
               presenterFactory={(view: PagedItemView<User>) =>
                 new FolloweePresenter(view)
               }
+              renderItem={renderUserItem}
             />
           }
         />
         <Route
           path="followers/:displayedUser"
           element={
-            <UserItemScroller
+            <ItemScroller
               key={`followers-${displayedUser?.alias}`}
               featureURL="/followers"
+              handleUserParams={true}
               presenterFactory={(view: PagedItemView<User>) =>
                 new FollowerPresenter(view)
               }
+              renderItem={renderUserItem}
             />
           }
         />

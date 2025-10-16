@@ -4,7 +4,7 @@ import Post from "./Post";
 import { useEffect, useRef } from "react";
 import { useUserActions, useUserContext } from "../user/userInfo/UserInfoHooks";
 import { useMessageActions } from "../toaster/MessageHooks";
-import { AmbiguousPresenter } from "../../presenter/statusItem/AmbiguousPresenter";
+import { ItemPresenter } from "../../presenter/statusItem/ItemPresenter";
 import { UserNavPresenter } from "../../presenter/user/UserNavPresenter";
 
 interface Props {
@@ -30,9 +30,9 @@ const StatusItem = (props: Props) => {
     navPresenterRef.current = new UserNavPresenter(navView);
   }
 
-  const presenterRef = useRef<AmbiguousPresenter | null>(null);
+  const presenterRef = useRef<ItemPresenter | null>(null);
   if (!presenterRef.current) {
-    presenterRef.current = new AmbiguousPresenter();
+    presenterRef.current = new ItemPresenter();
   }
 
   // Update the displayed user context variable whenever the displayedUser url parameter changes. This allows browser forward and back buttons to work correctly.

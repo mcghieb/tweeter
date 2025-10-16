@@ -33,27 +33,27 @@ const OathChips = (props: Props) => {
       {[
         {
           icon: ["fab", "google"],
-          onClick: () => presenterRef.current!.onClickGoogle(),
+          onClick: () => presenterRef.current!.onClickProvider("Google"),
           tooltip: "Google",
         },
         {
           icon: ["fab", "facebook"],
-          onClick: () => presenterRef.current!.onClickFacebook(),
+          onClick: () => presenterRef.current!.onClickProvider("Facebook"),
           tooltip: "Facebook",
         },
         {
           icon: ["fab", "twitter"],
-          onClick: () => presenterRef.current!.onClickTwitter(),
+          onClick: () => presenterRef.current!.onClickProvider("Twitter"),
           tooltip: "Twitter",
         },
         {
           icon: ["fab", "linkedin"],
-          onClick: () => presenterRef.current!.onClickLinkedIn(),
+          onClick: () => presenterRef.current!.onClickProvider("LinkedIn"),
           tooltip: "LinkedIn",
         },
         {
           icon: ["fab", "github"],
-          onClick: () => presenterRef.current!.onClickGitHub(),
+          onClick: () => presenterRef.current!.onClickProvider("GitHub"),
           tooltip: "GitHub",
         },
       ].map(({ icon, onClick, tooltip }, i) => (

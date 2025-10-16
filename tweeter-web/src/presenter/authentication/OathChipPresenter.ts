@@ -13,24 +13,8 @@ export class OathChipPresenter {
     this._view = view;
   }
 
-  public onClickGoogle() {
-    this.communicate(() => "Google registration is not implemented.")
-  }
-
-  public onClickFacebook() {
-    this.communicate(() => "Facebook registration is not implemented.")
-  }
-
-  public onClickTwitter() {
-    this.communicate(() => "Twitter registration is not implemented.")
-  }
-
-  public onClickLinkedIn() {
-    this.communicate(() => "LinkedIn registration is not implemented.")
-  }
-
-  public onClickGitHub() {
-    this.communicate(() => "GitHub registration is not implemented.")
+  public onClickProvider(provider: string) {
+    this.communicate(() => `${provider} registration is not implemented.`)
   }
 
   private communicate(getMsg: () => string) {

@@ -49,7 +49,7 @@ export class UserInfoPresenter extends Presenter<UserInfoView> {
     let toastId = "";
     return this.doFailureReportingOperation(async () => {
       this.view.setIsLoading(true);
-      toastId = this.view.displayInfoMessage(`${actionText} ${targetUser.name}...`, 0);
+      toastId = this.view.displayInfoMessage(`${actionText} ${targetUser.name}...`, 3000);
 
       if (isFollowing) {
         await this._followService.follow(authToken, targetUser);
@@ -65,7 +65,9 @@ export class UserInfoPresenter extends Presenter<UserInfoView> {
       this.view.setIsFollower(isFollowing);
       this.view.setFollowerCount(followerCount);
       this.view.setFolloweeCount(followeeCount);
-    }, `${action} user`);
+    }, `${action} user`, () => {
+      this.view.setIsLoading(false);
+    });
   }
 
   public async followUser(authToken: AuthToken, targetUser: User) {
