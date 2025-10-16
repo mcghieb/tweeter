@@ -1,6 +1,6 @@
 import { AuthToken, User } from "tweeter-shared";
 import { FollowService } from "../../model.service/FollowService";
-import { MessageView } from "../Presenter";
+import { MessageView, Presenter } from "../Presenter";
 
 export interface UserInfoView extends MessageView {
   setIsLoading(enable: boolean): void;
@@ -9,21 +9,15 @@ export interface UserInfoView extends MessageView {
   setIsFollower(isFollower: boolean): void;
 }
 
-export class UserInfoPresenter {
-  private _followService: FollowService;
-  private _view: UserInfoView;
-
-  constructor(view: UserInfoView) {
-    this._followService = new FollowService();
-    this._view = view
-  }
+export class UserInfoPresenter extends Presenter<UserInfoView> {
+  private _followService = new FollowService();
 
   public async loadUserInfo(
     authToken: AuthToken,
     currentUser: User,
     displayedUser: User
   ): Promise<void> {
-    try {
+    this.doFailureReportingOperation(async () => {
       const isFollower =
         currentUser === displayedUser
           ? false
@@ -32,45 +26,39 @@ export class UserInfoPresenter {
             currentUser,
             displayedUser
           );
-      this._view.setIsFollower(isFollower);
+      this.view.setIsFollower(isFollower);
 
       const [followeeCount, followerCount] = await Promise.all([
         this._followService.getFolloweeCount(authToken, displayedUser),
         this._followService.getFollowerCount(authToken, displayedUser),
       ]);
 
-      this._view.setFolloweeCount(followeeCount);
-      this._view.setFollowerCount(followerCount);
-    } catch (error) {
-      this._view.displayErrorMessage(
-        `Failed to load user info: ${error}`
-      );
-    }
+      this.view.setFolloweeCount(followeeCount);
+      this.view.setFollowerCount(followerCount);
+    }, 'load user info');
   }
 
-  public async followUser(
+  public followUser(
     authToken: AuthToken,
     userToFollow: User
   ): Promise<void> {
     let toastId = "";
-    try {
-      this._view.setIsLoading(true);
-      toastId = this._view.displayInfoMessage(`Following ${userToFollow.name}...`, 0);
+    return this.doFailureReportingOperation(async () => {
+      this.view.setIsLoading(true);
+      toastId = this.view.displayInfoMessage(`Following ${userToFollow.name}...`, 0);
 
       await this._followService.follow(authToken, userToFollow);
 
       const followerCount = await this._followService.getFollowerCount(authToken, userToFollow);
       const followeeCount = await this._followService.getFolloweeCount(authToken, userToFollow);
 
-      this._view.setIsFollower(true);
-      this._view.setFollowerCount(followerCount);
-      this._view.setFolloweeCount(followeeCount);
-    } catch (error) {
-      this._view.displayErrorMessage(`Failed to follow user: ${error}`);
-    } finally {
-      this._view.deleteMessage(toastId);
-      this._view.setIsLoading(false);
-    }
+      this.view.setIsFollower(true);
+      this.view.setFollowerCount(followerCount);
+      this.view.setFolloweeCount(followeeCount);
+    }, 'follow user', () => {
+      this.view.deleteMessage(toastId);
+      this.view.setIsLoading(false);
+    });
   }
 
   public async unfollowUser(
@@ -78,23 +66,21 @@ export class UserInfoPresenter {
     userToUnfollow: User
   ): Promise<void> {
     let toastId = "";
-    try {
-      this._view.setIsLoading(true);
-      toastId = this._view.displayInfoMessage(`Unfollowing ${userToUnfollow.name}...`, 0);
+    return this.doFailureReportingOperation(async () => {
+      this.view.setIsLoading(true);
+      toastId = this.view.displayInfoMessage(`Unfollowing ${userToUnfollow.name}...`, 0);
 
       await this._followService.unfollow(authToken, userToUnfollow);
 
       const followerCount = await this._followService.getFollowerCount(authToken, userToUnfollow);
       const followeeCount = await this._followService.getFolloweeCount(authToken, userToUnfollow);
 
-      this._view.setIsFollower(false);
-      this._view.setFollowerCount(followerCount);
-      this._view.setFolloweeCount(followeeCount);
-    } catch (error) {
-      this._view.displayErrorMessage(`Failed to unfollow user: ${error}`);
-    } finally {
-      this._view.deleteMessage(toastId);
-      this._view.setIsLoading(false);
-    }
+      this.view.setIsFollower(false);
+      this.view.setFollowerCount(followerCount);
+      this.view.setFolloweeCount(followeeCount);
+    }, 'unfollow user', () => {
+      this.view.deleteMessage(toastId);
+      this.view.setIsLoading(false);
+    });
   }
 }

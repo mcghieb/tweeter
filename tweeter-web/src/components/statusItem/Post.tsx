@@ -1,9 +1,9 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Status, Type } from "tweeter-shared";
-import { UserNavPresenter } from "../../presenter/user/UserNavPresenter";
 import { useRef } from "react";
 import { useMessageActions } from "../toaster/MessageHooks";
 import { useUserActions, useUserContext } from "../user/userInfo/UserInfoHooks";
+import { UserNavPresenter } from "../../presenter/user/UserNavPresenter";
 
 interface Props {
   status: Status;

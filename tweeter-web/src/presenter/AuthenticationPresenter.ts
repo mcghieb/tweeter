@@ -8,7 +8,7 @@ export interface AuthenticationView extends View {
   updateUserSession(user: User, authToken: AuthToken, rememberMe: boolean): void;
 }
 
-export class AuthenticationPresenter<V extends View> extends Presenter<V> {
+export class AuthenticationPresenter<V extends AuthenticationView> extends Presenter<V> {
   private _userService = new UserService();
   private _alias: string = "";
   private _password: string = "";
@@ -44,5 +44,20 @@ export class AuthenticationPresenter<V extends View> extends Presenter<V> {
 
   protected get userService(): UserService {
     return this._userService;
+  }
+
+  protected doAuthenticationFailureReporting(
+    authenticationMethod: () => Promise<[User, AuthToken]>,
+    operationDescription: string,
+    originalUrl?: string | undefined,
+  ) {
+    this.doFailureReportingOperation(async () => {
+      this.view.setLoading(true);
+
+      const [user, authToken] = await authenticationMethod();
+
+      this.view.updateUserSession(user, authToken, this.rememberMe);
+      this.view.navigateTo(originalUrl ?? `/feed/${user.alias}`);
+    }, operationDescription);
   }
 }

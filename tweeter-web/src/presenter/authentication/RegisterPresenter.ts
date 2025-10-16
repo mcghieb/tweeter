@@ -30,8 +30,6 @@ export class RegisterPresenter extends AuthenticationPresenter<RegisterView> {
     this._imageFileExtension = value;
   }
 
-  // TODO: possibly refactor component to match the LoginPresenter more...
-  // abstract this in the AuthenticationPresenter
   public isFormComplete() {
     return !!(
       this._firstName ||
@@ -91,23 +89,16 @@ export class RegisterPresenter extends AuthenticationPresenter<RegisterView> {
   }
 
   public async register(): Promise<void> {
-    this.doFailureReportingOperation(async () => {
-      this.view.setLoading(true);
-      if (this.isFormComplete()) {
-        const [user, authToken] = await this.userService.register(
-          this._firstName!,
-          this._lastName!,
-          this.alias!,
-          this.password!,
-          this._userImageBytes!,
-          this._imageFileExtension!
-        );
-
-        this.view.navigateTo(`/feed/${user.alias}`);
-        this.view.updateUserSession(user, authToken, this.rememberMe);
-      }
-    }, 'register user', () => {
-      this.view.setLoading(false);
-    });
+    this.doAuthenticationFailureReporting(
+      async () => this.userService.register(
+        this._firstName!,
+        this._lastName!,
+        this.alias!,
+        this.password!,
+        this._userImageBytes!,
+        this._imageFileExtension!
+      ),
+      'register user',
+    );
   }
 }

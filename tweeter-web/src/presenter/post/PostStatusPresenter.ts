@@ -1,22 +1,18 @@
 import { AuthToken, Status, User } from "tweeter-shared";
 import { StatusService } from "../../model.service/StatusService";
+import { MessageView, Presenter } from "../Presenter";
 
-export interface PostStatusView {
-  showInfoMessage(message: string, duration: number): string;
-  showErrorMessage(message: string): void;
-  clearMessage(messageID: string): void;
-  setIsLoading(enable: boolean): void;
+export interface PostStatusView extends MessageView {
+  setIsLoading(enable: boolean): void; // TODO: possibly move setLoading to the base view...
   clearPostInput(): void;
 }
 
-export class PostStatusPresenter {
-  private _statusService: StatusService;
-  private _view: PostStatusView;
+export class PostStatusPresenter extends Presenter<PostStatusView> {
+  private _statusService = new StatusService();
   private _post?: string;
 
   constructor(view: PostStatusView) {
-    this._statusService = new StatusService();
-    this._view = view;
+    super(view)
 
     this.postStatus = this.postStatus.bind(this);
     this.clearPost = this.clearPost.bind(this);
@@ -35,30 +31,28 @@ export class PostStatusPresenter {
 
   public clearPost() {
     this._post = "";
-    this._view.clearPostInput();
+    this.view.clearPostInput();
   }
 
   public async postStatus(
     authToken: AuthToken,
     currentUser: User
   ): Promise<void> {
-    if (!this._post?.trim()) return;
     let postingStatusToastID: string;
+    this.doFailureReportingOperation(async () => {
+      if (!this._post?.trim()) return;
 
-    try {
-      this._view.setIsLoading(true);
-      postingStatusToastID = this._view.showInfoMessage("Posting status...", 0);
+      this.view.setIsLoading(true);
+      postingStatusToastID = this.view.displayInfoMessage("Posting status...", 0);
 
       const status = new Status(this._post, currentUser!, Date.now());
       await this._statusService.postStatus(authToken, status);
 
-      this._view.showInfoMessage("Status Posted!", 200);
+      this.view.displayInfoMessage("Status Posted!", 200);
       this.clearPost();
-    } catch (error) {
-      this._view.showErrorMessage(`Failed to post status: ${error}`);
-    } finally {
-      this._view.setIsLoading(false);
-      this._view.clearMessage(postingStatusToastID!);
-    }
+    }, 'post status', () => {
+      this.view.setIsLoading(false);
+      this.view.deleteMessage(postingStatusToastID!);
+    });
   }
 }

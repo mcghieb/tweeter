@@ -4,8 +4,8 @@ import Post from "./Post";
 import { useEffect, useRef } from "react";
 import { useUserActions, useUserContext } from "../user/userInfo/UserInfoHooks";
 import { useMessageActions } from "../toaster/MessageHooks";
-import { UserNavPresenter } from "../../presenter/user/UserNavPresenter";
 import { AmbiguousPresenter } from "../../presenter/statusItem/AmbiguousPresenter";
+import { UserNavPresenter } from "../../presenter/user/UserNavPresenter";
 
 interface Props {
   status: Status;

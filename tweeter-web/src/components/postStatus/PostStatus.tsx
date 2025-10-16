@@ -16,9 +16,9 @@ const PostStatus = (props: Props) => {
   const [isLoading, setIsLoading] = useState(false);
 
   const view: PostStatusView = {
-    showInfoMessage: (msg, duration) => displayInfoMessage(msg, duration),
-    showErrorMessage: (msg) => displayErrorMessage(msg),
-    clearMessage: (messageID) => deleteMessage(messageID),
+    displayInfoMessage: (msg, duration) => displayInfoMessage(msg, duration),
+    displayErrorMessage: (msg) => displayErrorMessage(msg),
+    deleteMessage: (messageID) => deleteMessage(messageID),
     setIsLoading: (enable) => setIsLoading(enable),
     clearPostInput: () => setPost(""),
   };

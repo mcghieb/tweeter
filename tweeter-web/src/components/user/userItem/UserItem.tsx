@@ -1,9 +1,9 @@
 import { useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { User } from "tweeter-shared";
-import { UserNavPresenter } from "../../../presenter/user/UserNavPresenter";
 import { useMessageActions } from "../../toaster/MessageHooks";
 import { useUserActions, useUserContext } from "../userInfo/UserInfoHooks";
+import { UserNavPresenter } from "../../../presenter/user/UserNavPresenter";
 
 interface Props {
   user: User;

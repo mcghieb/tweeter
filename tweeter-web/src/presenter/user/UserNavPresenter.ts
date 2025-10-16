@@ -1,20 +1,18 @@
 import { NavigateFunction } from "react-router-dom";
 import { AuthToken, User } from "tweeter-shared";
 import { UserService } from "../../model.service/UserService";
+import { Presenter, View } from "../Presenter";
 
-export interface UserNavView {
+export interface UserNavView extends View {
   navigate: NavigateFunction;
-  displayErrorMessage: (message: string) => void;
   setDisplayedUser: (user: User) => void;
 }
 
-export class UserNavPresenter {
-  private _view: UserNavView;
-  private _service: UserService;
+export class UserNavPresenter extends Presenter<UserNavView> {
+  private _service = new UserService;
 
   constructor(view: UserNavView) {
-    this._view = view;
-    this._service = new UserService();
+    super(view)
   }
 
   private extractAlias(value: string): string {
@@ -28,20 +26,16 @@ export class UserNavPresenter {
     featurePath: string,
     target: string
   ): Promise<void> {
-    try {
+    this.doFailureReportingOperation(async () => {
       const alias = this.extractAlias(target);
       const toUser = await this._service.getUser(authToken!, alias);
 
       if (toUser) {
         if (!toUser.equals(currentDisplayedUser!)) {
-          this._view.setDisplayedUser(toUser);
-          this._view.navigate(`${featurePath}/${toUser.alias}`);
+          this.view.setDisplayedUser(toUser);
+          this.view.navigate(`${featurePath}/${toUser.alias}`);
         }
       }
-    } catch (error) {
-      this._view.displayErrorMessage(
-        `Failed to get user because of exception: ${error}`
-      );
-    }
+    }, 'get user');
   }
 }

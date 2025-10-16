@@ -22,17 +22,11 @@ export class OathChipPresenter {
   }
 
   public onClickTwitter() {
-    this._view.displayInfoMessage(
-      "Twitter registration is not implemented.",
-      3000,
-    );
+    this.communicate(() => "Twitter registration is not implemented.")
   }
 
   public onClickLinkedIn() {
-    this._view.displayInfoMessage(
-      "LinkedIn registration is not implemented.",
-      3000,
-    );
+    this.communicate(() => "LinkedIn registration is not implemented.")
   }
 
   public onClickGitHub() {

@@ -11,8 +11,6 @@ export class LoginPresenter extends AuthenticationPresenter<LoginView> {
     this.view.updateSubmitButtonState(!this.checkSubmitButtonStatus());
   }
 
-  // TODO: possibly refactor component to match the RegisterPresenter more...
-  // abstract this in the AuthenticationPresenter
   private checkSubmitButtonStatus(): boolean {
     return !this.alias || !this.password;
   }
@@ -24,27 +22,17 @@ export class LoginPresenter extends AuthenticationPresenter<LoginView> {
   }
 
   public updateRememberMe(value: boolean) {
-    this.rememberMe = value;
+    this.rememberMe = value
   }
 
   public async login(
     originalUrl?: string,
   ): Promise<void> {
-    this.doFailureReportingOperation(async () => {
-      this.view.setLoading(true);
-
-      // Call into the model
-      const [user, authToken] = await this.userService.login(this.alias, this.password);
-
-      // Tell the View to update app state
-      this.view.updateUserSession(user, authToken, this.rememberMe);
-
-      // Decide navigation
-      const destination = originalUrl ?? `/feed/${user.alias}`;
-      this.view.navigateTo(destination);
-    }, 'log user in', () => {
-      this.view.setLoading(false);
-    });
+    this.doAuthenticationFailureReporting(
+      async () => this.userService.login(this.alias, this.password),
+      'log user in',
+      originalUrl,
+    );
   }
 }
 
