@@ -4,7 +4,7 @@ import AppNavbar from "../appNavbar/AppNavbar";
 import PostStatus from "../postStatus/PostStatus";
 import UserInfo from "../user/userInfo/UserInfoComponent";
 
-import { LogoutView, LogoutPresenter } from "../../presenter/authentication/LogoutPresenter";
+import { AppNavbarView, AppNavbarPresenter } from "../../presenter/authentication/AppNavbarPresenter";
 import { UserInfoView, UserInfoPresenter } from "../../presenter/user/UserInfoPresenter";
 import { PostStatusView, PostStatusPresenter } from "../../presenter/post/PostStatusPresenter";
 
@@ -12,7 +12,7 @@ const MainLayout = () => {
   return (
     <>
       <AppNavbar
-        presenterFactory={(view: LogoutView) => new LogoutPresenter(view)}
+        presenterFactory={(view: AppNavbarView) => new AppNavbarPresenter(view)}
       />
       <div className="container mx-auto px-3 w-100">
         <div className="row gx-4">

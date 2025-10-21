@@ -22,6 +22,10 @@ export class PostStatusPresenter extends Presenter<PostStatusView> {
     this._post = value;
   }
 
+  public get statusService(): StatusService {
+    return this._statusService;
+  }
+
   public isPostDisabled(
     authToken: AuthToken | null,
     currentUser: User | null
@@ -39,14 +43,14 @@ export class PostStatusPresenter extends Presenter<PostStatusView> {
     currentUser: User
   ): Promise<void> {
     let postingStatusToastID: string;
-    this.doFailureReportingOperation(async () => {
+    await this.doFailureReportingOperation(async () => {
       if (!this._post?.trim()) return;
 
       this.view.setIsLoading(true);
       postingStatusToastID = this.view.displayInfoMessage("Posting status...", 0);
 
       const status = new Status(this._post, currentUser!, Date.now());
-      await this._statusService.postStatus(authToken, status);
+      await this.statusService.postStatus(authToken, status);
 
       this.view.displayInfoMessage("Status Posted!", 200);
       this.clearPost();

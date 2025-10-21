@@ -17,7 +17,7 @@ export class UserInfoPresenter extends Presenter<UserInfoView> {
     currentUser: User,
     displayedUser: User
   ): Promise<void> {
-    this.doFailureReportingOperation(async () => {
+    await this.doFailureReportingOperation(async () => {
       const isFollower =
         currentUser === displayedUser
           ? false
@@ -47,7 +47,7 @@ export class UserInfoPresenter extends Presenter<UserInfoView> {
     const actionText = isFollowing ? "Following" : "Unfollowing";
 
     let toastId = "";
-    return this.doFailureReportingOperation(async () => {
+    return await this.doFailureReportingOperation(async () => {
       this.view.setIsLoading(true);
       toastId = this.view.displayInfoMessage(`${actionText} ${targetUser.name}...`, 3000);
 

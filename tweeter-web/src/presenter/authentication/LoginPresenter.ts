@@ -28,7 +28,7 @@ export class LoginPresenter extends AuthenticationPresenter<LoginView> {
   public async login(
     originalUrl?: string,
   ): Promise<void> {
-    this.doAuthenticationFailureReporting(
+    await this.doAuthenticationFailureReporting(
       async () => this.userService.login(this.alias, this.password),
       'log user in',
       originalUrl,

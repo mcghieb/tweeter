@@ -26,7 +26,7 @@ export class UserNavPresenter extends Presenter<UserNavView> {
     featurePath: string,
     target: string
   ): Promise<void> {
-    this.doFailureReportingOperation(async () => {
+    await this.doFailureReportingOperation(async () => {
       const alias = this.extractAlias(target);
       const toUser = await this._service.getUser(authToken!, alias);
 

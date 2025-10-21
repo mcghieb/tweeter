@@ -46,12 +46,12 @@ export class AuthenticationPresenter<V extends AuthenticationView> extends Prese
     return this._userService;
   }
 
-  protected doAuthenticationFailureReporting(
+  protected async doAuthenticationFailureReporting(
     authenticationMethod: () => Promise<[User, AuthToken]>,
     operationDescription: string,
     originalUrl?: string | undefined,
   ) {
-    this.doFailureReportingOperation(async () => {
+    await this.doFailureReportingOperation(async () => {
       this.view.setLoading(true);
 
       const [user, authToken] = await authenticationMethod();

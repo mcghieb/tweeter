@@ -84,7 +84,7 @@ const Login = (props: Props) => {
       setRememberMe={onRememberMeChange}
       submitButtonDisabled={!isSubmitEnabled}
       isLoading={isLoading}
-      submit={() => presenterRef.current!.login()}
+      submit={() => presenterRef.current!.login(props.originalUrl)}
     />
   );
 };

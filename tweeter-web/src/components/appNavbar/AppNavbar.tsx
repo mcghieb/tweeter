@@ -5,10 +5,10 @@ import Image from "react-bootstrap/Image";
 import { useMessageActions } from "../toaster/MessageHooks";
 import { useUserActions, useUserContext } from "../user/userInfo/UserInfoHooks";
 import { useRef } from "react";
-import { LogoutView, LogoutPresenter } from "../../presenter/authentication/LogoutPresenter";
+import { AppNavbarView, AppNavbarPresenter } from "../../presenter/authentication/AppNavbarPresenter";
 
 interface Props {
-  presenterFactory: (view: LogoutView) => LogoutPresenter;
+  presenterFactory: (view: AppNavbarView) => AppNavbarPresenter;
 }
 
 const AppNavbar = (props: Props) => {
@@ -19,14 +19,14 @@ const AppNavbar = (props: Props) => {
   const { displayInfoMessage, displayErrorMessage, deleteMessage } =
     useMessageActions();
 
-  const view: LogoutView = {
+  const view: AppNavbarView = {
     displayErrorMessage: (msg) => displayErrorMessage(msg),
     displayInfoMessage: (msg, duration) => displayInfoMessage(msg, duration),
     clearUserInfo: () => clearUserInfo(),
     navigate: (url) => navigate(url),
     deleteMessage: (msgID) => deleteMessage(msgID),
   };
-  const presenterRef = useRef<LogoutPresenter | null>(null);
+  const presenterRef = useRef<AppNavbarPresenter | null>(null);
   if (!presenterRef.current) {
     presenterRef.current = props.presenterFactory(view);
   }
