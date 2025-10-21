@@ -1,0 +1,106 @@
+@startuml m2c-diagram
+    package ViewLayer {
+        interface PagedItemView<T>{
+            addItems: (newItems: T[])
+        }
+    }
+    
+    package ModelLayer {
+        class StatusService {
+            + loadMoreStoryItems(authToken: AuthToken, userAlias: string, pageSize: number, lastItem: Status | null): Promise<[Status[], boolean]>
+        }
+    }
+
+    package PresenterLayer {
+        class StoryPresenter {
+            # getMoreItems(authToken: AuthToken, userAlias: string): Promise<[Status[], boolean]>
+        }
+
+        abstract class StatusItemPresenter {
+            # serviceFactory(): StatusService
+        }
+
+        abstract class PagedItemPresenter<T, U extends Service> {
+            - _hasMoreItems: bool
+            - _lastItem: T 
+            - _service: U
+            + constructor(view: PagedItemView<T>) 
+            + loadMoreItems(authToken: AuthToken, userAlias: string): Promise<void>
+            # abstract serviceFactory(): U
+            # abstract getMoreItems(authToken: AuthToken, userAlias: string): Promise<[T[], boolean]>
+        }
+
+        abstract class Presenter<V extends View> {
+            - _view: V
+            + constructor(view: V)
+            + get view(): V
+            + doFailureReportingOperation(operation: () => Promise<void>, operationDescription: string, finalOp?: () => void): Promise<void>
+        }
+    }
+
+    StoryPresenter ..|> StatusItemPresenter : extends
+    StatusItemPresenter ..|> PagedItemPresenter : extends
+    PagedItemPresenter ..|> Presenter : extends
+
+    ViewLayer --> PresenterLayer : loadMoreItems()
+    PresenterLayer --> ModelLayer : requests / data logic
+    PresenterLayer --> ViewLayer : updates UI
+@enduml
+
+@startuml m2c-sequence
+    actor User
+    participant ItemScroller
+    participant PagedItemView
+    participant StoryPresenter
+    participant StatusService
+
+    User -> ItemScroller : loadMoreItems()
+    ItemScroller -> StoryPresenter : loadMoreItems()
+
+    activate StoryPresenter #lightyellow
+        StoryPresenter -> StoryPresenter : loadMoreItems()
+        StoryPresenter -> StoryPresenter : doFailureReportingOperation()
+        activate StoryPresenter #lightblue
+        StoryPresenter -> StoryPresenter : getMoreItems()
+            StoryPresenter -> StatusService : serviceFactory()
+            activate StatusService #lightgreen
+            StoryPresenter -> StatusService : loadMoreStoryItems()
+            StatusService --> StoryPresenter : [[]Status, bool]
+            deactivate StatusService
+        StoryPresenter -> PagedItemView : addItems([]Status)
+        deactivate StoryPresenter
+    deactivate StoryPresenter
+
+    PagedItemView -> ItemScroller : setItems([]Status)
+@enduml
+
+@startuml m2c-class-after
+  title m2c-template-after-example
+  
+  abstract class Presenter<V extends View> {
+      + doFailureReportingOperation()
+  }
+
+  abstract class PagedItemPresenter<T, U extends Service> {
+      # abstract getItemDescription()
+      # abstract getMoreItems()
+      + loadMoreItems()
+  }
+
+  abstract class UserItemPresenter {}
+
+  class FolloweePresenter {
+      # getItemDescription()
+      # getMoreItems()
+  }
+
+  class FollowerPresenter {
+      # getItemDescription()
+      # getMoreItems()
+  }
+
+  FolloweePresenter --|> UserItemPresenter : extends
+  FollowerPresenter --|> UserItemPresenter : extends
+  UserItemPresenter --|> PagedItemPresenter : extends
+  PagedItemPresenter --|> Presenter : extends
+@enduml
