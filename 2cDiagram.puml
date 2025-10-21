@@ -104,3 +104,22 @@
   UserItemPresenter --|> PagedItemPresenter : extends
   PagedItemPresenter --|> Presenter : extends
 @enduml
+
+@startuml
+  title m2c-template-before-example
+  
+  class FollowerPresenter {
+    + loadMoreItems()
+  }
+  
+  class FolloweePresenter{
+    + loadMoreItems()
+  }
+  
+  abstract class UserItemPresenter{
+    # abstract loadMoreItems()
+  }
+  
+  FollowerPresenter --|> UserItemPresenter : extends
+  FolloweePresenter --|> UserItemPresenter : extends
+@enduml
