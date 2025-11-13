@@ -347,7 +347,7 @@ Resources:
             Path: /user/create
             Method: POST
 
-  userLoginFunction: # FIXME:
+  userLoginFunction:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: userLoginFunction
@@ -361,7 +361,7 @@ Resources:
             Path: /user/login
             Method: POST
 
-  userLogoutFunction: # FIXME:
+  userLogoutFunction:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: userLogoutFunction
@@ -389,7 +389,7 @@ Resources:
             Path: /follow/followees
             Method: POST
 
-  getFollowersFunction: # FIXME:
+  getFollowersFunction:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: getFollowersFunction
@@ -403,7 +403,7 @@ Resources:
             Path: /follow/followers
             Method: POST
 
-  getFollowerStatusFunction: # FIXME:
+  getFollowerStatusFunction:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: getFollowerStatusFunction
@@ -417,7 +417,7 @@ Resources:
             Path: /follow/follower/status
             Method: POST
 
-  getFolloweeCountFunction: # FIXME:
+  getFolloweeCountFunction:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: getFolloweeCountFunction
@@ -431,7 +431,7 @@ Resources:
             Path: /follow/followee/count
             Method: POST
 
-  getFollowerCountFunction: # FIXME:
+  getFollowerCountFunction:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: getFollowerCountFunction
@@ -445,7 +445,7 @@ Resources:
             Path: /follow/follower/count
             Method: POST
 
-  followFunction: # FIXME:
+  followFunction:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: followFunction
@@ -459,7 +459,7 @@ Resources:
             Path: /follow/follower/add
             Method: POST
 
-  unfollowFunction: # FIXME:
+  unfollowFunction:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: unfollowFunction
