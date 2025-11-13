@@ -6,13 +6,24 @@
   "scripts": {
     "build": "npm run compile",
     "compile": "npm run clean && tsc",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "deploy": "rm -rf ./layer/nodejs/node_modules && cp -RL ./node_modules ./layer/nodejs/ && npm run build && sam build && sam deploy --no-confirm-changeset",
+    "deploy-confirm": "rm -rf ./layer/nodejs/node_modules && cp -RL ./node_modules ./layer/nodejs/ && npm run build && sam build && sam deploy",
+    "populate-follow": "ts-node scripts/populateFollowTable.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.645.0",
+    "@aws-sdk/lib-dynamodb": "^3.645.0",
     "date-fns": "^3.3.1",
-    "uuid": "^9.0.1"
+    "uuid": "^9.0.1",
+    "tweeter-shared": "file:../tweeter-shared"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3"
   }
 }

@@ -7,3 +7,22 @@ export { AuthToken } from "./model/domain/AuthToken";
 // All classes that should be avaialble to other modules need to exported here. export * does not work when 
 // uploading to lambda. Instead we have to list each export.
 export { FakeData } from "./util/FakeData";
+
+//
+// Requests
+//
+export type { PagedUserItemRequest } from "./model/domain/net/request/PagedUserItemRequest"
+export type { GetUserRequest } from "./model/domain/net/request/GetUserRequest"
+export type { CreateUserRequest } from "./model/domain/net/request/CreateUserRequest"
+
+//
+// Responses
+//
+export type { PagedUserItemResponse } from "./model/domain/net/response/PagedUserItemResponse"
+export type { UserResponse } from "./model/domain/net/response/UserResponse"
+export type { CreateUserResponse } from "./model/domain/net/response/CreateUserResponse"
+
+//
+// DTOs
+//
+export type { UserDto } from "./model/domain/dto/UserDto"
