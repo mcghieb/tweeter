@@ -1,9 +1,9 @@
-import { AuthToken, User, FakeData, UserDto } from "tweeter-shared";
+import { AuthToken, FakeData, UserDto, User } from "tweeter-shared";
 import { Service } from "./Service";
 
 export class FollowService implements Service {
   public async loadMoreFollowers(
-    authToken: AuthToken,
+    authToken: string,
     userAlias: string,
     pageSize: number,
     lastItem: UserDto | null
@@ -23,33 +23,33 @@ export class FollowService implements Service {
   }
 
   public async getIsFollowerStatus(
-    authToken: AuthToken,
-    user: User,
-    selectedUser: User
+    authToken: string,
+    user: UserDto,
+    selectedUser: UserDto
   ): Promise<boolean> {
     // TODO: Replace with the result of calling server
     return FakeData.instance.isFollower();
   };
 
   public async getFolloweeCount(
-    authToken: AuthToken,
-    user: User
+    authToken: string,
+    user: UserDto
   ): Promise<number> {
     // TODO: Replace with the result of calling server
     return FakeData.instance.getFolloweeCount(user.alias);
   };
 
   public async getFollowerCount(
-    authToken: AuthToken,
-    user: User
+    authToken: string,
+    user: UserDto
   ): Promise<number> {
     // TODO: Replace with the result of calling server
     return FakeData.instance.getFollowerCount(user.alias);
   };
 
   public async unfollow(
-    authToken: AuthToken,
-    userToUnfollow: User
+    authToken: string,
+    targetUser: UserDto
   ) {
     // Pause so we can see the unfollow message, Remove when conected to the server.
     await new Promise((f) => setTimeout(f, 2000));
@@ -57,8 +57,8 @@ export class FollowService implements Service {
   }
 
   public async follow(
-    authToken: AuthToken,
-    userToFollow: User
+    authToken: string,
+    targetUser: UserDto
   ) {
     // TODO: Call the server
     // Pause so we can see the follow message. Remove when connected to the server
