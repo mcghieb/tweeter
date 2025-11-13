@@ -1,3 +1,5 @@
+import { StatusDto } from "./dto/StatusDto";
+import { UserDto } from "./dto/UserDto"
 import { PostSegment, Type } from "./PostSegment";
 import { User } from "./User";
 import { format } from "date-fns";
@@ -8,9 +10,9 @@ export class Status {
   private _timestamp: number;
   private _segments: PostSegment[];
 
-  public constructor(post: string, user: User, timestamp: number) {
+  public constructor(post: string, user: UserDto, timestamp: number) {
     this._post = post;
-    this._user = user;
+    this._user = User.fromDto(user)!; // TODO: pretty sure this is never null
     this._timestamp = timestamp;
     this._segments = this.getPostSegments(post);
   }
@@ -274,4 +276,17 @@ export class Status {
   public toJson(): string {
     return JSON.stringify(this);
   }
-}
+
+  public static fromDto(dto: StatusDto | null): Status | null {
+    return dto == null ? null : new Status(dto.post, dto.user, dto.timestamp)
+  }
+
+  public get dto(): StatusDto {
+    return {
+      post: this._post,
+      user: this._user.dto,
+      timestamp: this._timestamp,
+      segments: this._segments.map((s) => s.dto)
+    }
+  }
+} 
