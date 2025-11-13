@@ -12,10 +12,14 @@ export const handler = async (request: RegisterRequest): Promise<LoginResponse> 
     request.imageFileExtension
   )
 
+  if (!user) {
+    throw new Error("register failed");
+  }
+
   return {
     success: true,
     message: null,
     user: user,
-    authToken: authToken
+    authToken: authToken.dto
   }
 }

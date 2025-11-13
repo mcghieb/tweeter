@@ -1,15 +1,17 @@
-import { AuthToken, User, FakeData } from "tweeter-shared";
+import { AuthToken, User, PagedItemRequest, UserDto, IsFollowerRequest, CountRequest, FollowActionRequest } from "tweeter-shared";
 import { Service } from "./Service";
 
-export class FollowService implements Service {
+export class FollowService extends Service {
+
   public async loadMoreFollowers(
     authToken: AuthToken,
     userAlias: string,
     pageSize: number,
     lastItem: User | null
   ): Promise<[User[], boolean]> {
-    // TODO: Replace with the result of calling server
-    return FakeData.instance.getPageOfUsers(lastItem, pageSize, userAlias);
+    return await this.facade.loadMoreFollowers(
+      this.makePaginatedItemRequest(authToken, userAlias, pageSize, lastItem)
+    )
   }
 
   public async loadMoreFollowees(
@@ -18,8 +20,24 @@ export class FollowService implements Service {
     pageSize: number,
     lastItem: User | null
   ): Promise<[User[], boolean]> {
-    // TODO: Replace with the result of calling server
-    return FakeData.instance.getPageOfUsers(lastItem, pageSize, userAlias);
+    return await this.facade.loadMoreFollowees(
+      this.makePaginatedItemRequest(authToken, userAlias, pageSize, lastItem)
+    )
+  }
+
+  private makePaginatedItemRequest(
+    authToken: AuthToken,
+    userAlias: string,
+    pageSize: number,
+    lastItem: User | null
+  ): PagedItemRequest<UserDto> {
+    const req: PagedItemRequest<UserDto> = {
+      token: "DUMMYAUTHTOKEN", // TODO: make string
+      userAlias: userAlias,
+      pageSize: pageSize,
+      lastItem: lastItem == null ? null : lastItem.dto,
+    }
+    return req
   }
 
   public async getIsFollowerStatus(
@@ -27,41 +45,63 @@ export class FollowService implements Service {
     user: User,
     selectedUser: User
   ): Promise<boolean> {
-    // TODO: Replace with the result of calling server
-    return FakeData.instance.isFollower();
+    const req: IsFollowerRequest = {
+      token: "DUMMYAUTHTOKEN",
+      user: user.dto,
+      selectedUser: selectedUser.dto
+    }
+    return await this.facade.getIsFollowerStatus(req)
   };
 
   public async getFolloweeCount(
     authToken: AuthToken,
     user: User
   ): Promise<number> {
-    // TODO: Replace with the result of calling server
-    return FakeData.instance.getFolloweeCount(user.alias);
+    return await this.facade.getFolloweeCount(this.makeCountRequest(
+      authToken,
+      user
+    ))
   };
 
   public async getFollowerCount(
     authToken: AuthToken,
     user: User
   ): Promise<number> {
-    // TODO: Replace with the result of calling server
-    return FakeData.instance.getFollowerCount(user.alias);
+    return await this.facade.getFollowerCount(this.makeCountRequest(
+      authToken,
+      user
+    ))
   };
+
+  private makeCountRequest(authToken: AuthToken, user: User): CountRequest {
+    const req: CountRequest = {
+      token: "DUMMYAUTHTOKEN",
+      user: user.dto
+    }
+
+    return req
+  }
 
   public async unfollow(
     authToken: AuthToken,
     userToUnfollow: User
   ) {
-    // Pause so we can see the unfollow message, Remove when conected to the server.
-    await new Promise((f) => setTimeout(f, 2000));
-    // TODO: call the server
+    return await this.facade.unfollow(this.makeFollowActionRequest(authToken, userToUnfollow));
   }
 
   public async follow(
     authToken: AuthToken,
     userToFollow: User
   ) {
-    // TODO: Call the server
-    // Pause so we can see the follow message. Remove when connected to the server
-    await new Promise((f) => setTimeout(f, 2000));
+    return await this.facade.follow(this.makeFollowActionRequest(authToken, userToFollow));
+  }
+
+  private makeFollowActionRequest(authToken: AuthToken, targetUser: User): FollowActionRequest {
+    const req: FollowActionRequest = {
+      token: "DUMMYAUTHTOKEN",
+      targetUser: targetUser.dto
+    };
+
+    return req;
   }
 }

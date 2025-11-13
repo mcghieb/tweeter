@@ -1,15 +1,20 @@
-import { AuthToken, Status, FakeData } from "tweeter-shared";
+import { AuthToken, Status, PagedItemRequest, StatusDto, PostStatusRequest } from "tweeter-shared";
 import { Service } from "./Service";
 
-export class StatusService implements Service {
+export class StatusService extends Service {
+
   public async loadMoreStoryItems(
     authToken: AuthToken,
     userAlias: string,
     pageSize: number,
     lastItem: Status | null
   ): Promise<[Status[], boolean]> {
-    // TODO: Replace with the result of calling server
-    return FakeData.instance.getPageOfStatuses(lastItem, pageSize);
+    return await this.facade.loadMoreStoryItems(this.makePagedItemRequest(
+      authToken,
+      userAlias,
+      pageSize,
+      lastItem
+    ))
   }
 
   public async loadMoreFeedItems(
@@ -18,17 +23,38 @@ export class StatusService implements Service {
     pageSize: number,
     lastItem: Status | null
   ): Promise<[Status[], boolean]> {
-    // TODO: Replace with the result of calling server
-    return FakeData.instance.getPageOfStatuses(lastItem, pageSize);
+    return await this.facade.loadMoreFeedItems(this.makePagedItemRequest(
+      authToken,
+      userAlias,
+      pageSize,
+      lastItem
+    ))
+  }
+
+  private makePagedItemRequest(
+    authToken: AuthToken,
+    userAlias: string,
+    pageSize: number,
+    lastItem: Status | null
+  ): PagedItemRequest<StatusDto> {
+    const req: PagedItemRequest<StatusDto> = {
+      token: "DUMMYAUTHTOKEN",
+      userAlias: userAlias,
+      pageSize: pageSize,
+      lastItem: lastItem == null ? null : lastItem.dto
+    };
+
+    return req;
   }
 
   public async postStatus(
     authToken: AuthToken,
     newStatus: Status
   ): Promise<void> {
-    // Pause so we can see the logging out message. Remove when connected to the server
-    await new Promise((f) => setTimeout(f, 2000));
-
-    // TODO: Call the server to post the status
+    const req: PostStatusRequest = {
+      token: "DUMMYAUTHTOKEN",
+      newStatus: newStatus.dto
+    }
+    return await this.facade.postStatus(req);
   };
 }

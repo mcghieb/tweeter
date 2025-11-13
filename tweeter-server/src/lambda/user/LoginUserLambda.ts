@@ -8,10 +8,14 @@ export const handler = async (request: LoginRequest): Promise<LoginResponse> => 
     request.password
   )
 
+  if (!user) {
+    throw new Error("Invalid alias or password");
+  }
+
   return {
     success: true,
     message: null,
     user: user,
-    authToken: authToken
+    authToken: authToken.dto
   }
 }

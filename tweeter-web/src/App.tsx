@@ -63,10 +63,10 @@ const AuthenticatedRoutes = () => {
           element={<Navigate to={`/feed/${displayedUser!.alias}`} />}
         />
         <Route
-          key={`feed-${displayedUser?.alias}`}
           path="feed/:displayedUser"
           element={
             <ItemScroller
+              key={`feed-${displayedUser?.alias}`}
               featureURL="/feed"
               handleUserParams={false}
               presenterFactory={(view: PagedItemView<Status>) => new FeedPresenter(view)}
@@ -75,10 +75,10 @@ const AuthenticatedRoutes = () => {
           }
         />
         <Route
-          key={`story-${displayedUser?.alias}`}
           path="story/:displayedUser"
           element={
             <ItemScroller
+              key={`story-${displayedUser?.alias}`}
               featureURL="/story"
               handleUserParams={false}
               presenterFactory={(view: PagedItemView<Status>) => new StoryPresenter(view)}
