@@ -1,0 +1,97 @@
+getFolloweesFunction:
+  Type: AWS::Serverless::Function
+  Properties:
+    FunctionName: getFolloweesFunction
+    Handler: src/lambda/follow/GetFolloweesLambda.handler
+    Policies: *commonPolicies
+    Events:
+      PostApi:
+        Type: Api
+        Properties:
+          RestApiId: !Ref tweeterApi
+          Path: /follow/followees
+          Method: POST
+
+getFollowersFunction:
+  Type: AWS::Serverless::Function
+  Properties:
+    FunctionName: getFollowersFunction
+    Handler: src/lambda/follow/GetFollowersLambda.handler
+    Policies: *commonPolicies
+    Events:
+      PostApi:
+        Type: Api
+        Properties:
+          RestApiId: !Ref tweeterApi
+          Path: /follow/followers
+          Method: POST
+
+getFollowerStatusFunction:
+  Type: AWS::Serverless::Function
+  Properties:
+    FunctionName: getFollowerStatusFunction
+    Handler: src/lambda/follow/GetFollowerStatusLambda.handler
+    Policies: *commonPolicies
+    Events:
+      PostApi:
+        Type: Api
+        Properties:
+          RestApiId: !Ref tweeterApi
+          Path: /follow/follower/status
+          Method: POST
+
+getFolloweeCountFunction:
+  Type: AWS::Serverless::Function
+  Properties:
+    FunctionName: getFolloweeCountFunction
+    Handler: src/lambda/follow/GetFolloweeCountLambda.handler
+    Policies: *commonPolicies
+    Events:
+      PostApi:
+        Type: Api
+        Properties:
+          RestApiId: !Ref tweeterApi
+          Path: /follow/followee/count
+          Method: POST
+
+getFollowerCountFunction:
+  Type: AWS::Serverless::Function
+  Properties:
+    FunctionName: getFollowerCountFunction
+    Handler: src/lambda/follow/GetFollowerCountLambda.handler
+    Policies: *commonPolicies
+    Events:
+      PostApi:
+        Type: Api
+        Properties:
+          RestApiId: !Ref tweeterApi
+          Path: /follow/follower/count
+          Method: POST
+
+followFunction:
+  Type: AWS::Serverless::Function
+  Properties:
+    FunctionName: followFunction
+    Handler: src/lambda/follow/FollowLambda.handler
+    Policies: *commonPolicies
+    Events:
+      PostApi:
+        Type: Api
+        Properties:
+          RestApiId: !Ref tweeterApi
+          Path: /follow/follower/add
+          Method: POST
+
+unfollowFunction:
+  Type: AWS::Serverless::Function
+  Properties:
+    FunctionName: unfollowFunction
+    Handler: src/lambda/follow/UnfollowLambda.handler
+    Policies: *commonPolicies
+    Events:
+      PostApi:
+        Type: Api
+        Properties:
+          RestApiId: !Ref tweeterApi
+          Path: /follow/follower/remove
+          Method: POST

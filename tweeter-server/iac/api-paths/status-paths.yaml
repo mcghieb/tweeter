@@ -1,0 +1,38 @@
+/status/stories:
+  post:
+    consumes: *commonConsumes
+    produces: *commonProduces
+    x-amazon-apigateway-integration:
+      type: aws
+      httpMethod: POST
+      uri:
+        Fn::Sub: arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${getStoriesFunction.Arn}/invocations
+      requestTemplates: *commonRequestTemplates
+      responses: *commonAmazonResponses
+    responses: *commonSwaggerResponses
+
+/status/feed:
+  post:
+    consumes: *commonConsumes
+    produces: *commonProduces
+    x-amazon-apigateway-integration:
+      type: aws
+      httpMethod: POST
+      uri:
+        Fn::Sub: arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${getFeedFunction.Arn}/invocations
+      requestTemplates: *commonRequestTemplates
+      responses: *commonAmazonResponses
+    responses: *commonSwaggerResponses
+
+/status/post:
+  post:
+    consumes: *commonConsumes
+    produces: *commonProduces
+    x-amazon-apigateway-integration:
+      type: aws
+      httpMethod: POST
+      uri:
+        Fn::Sub: arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${postStatusFunction.Arn}/invocations
+      requestTemplates: *commonRequestTemplates
+      responses: *commonAmazonResponses
+    responses: *commonSwaggerResponses

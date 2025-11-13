@@ -1,0 +1,90 @@
+/follow/followees:
+  post:
+    consumes: *commonConsumes
+    produces: *commonProduces
+    x-amazon-apigateway-integration:
+      type: aws
+      httpMethod: POST
+      uri:
+        Fn::Sub: arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${getFolloweesFunction.Arn}/invocations
+      requestTemplates: *commonRequestTemplates
+      responses: *commonAmazonResponses
+    responses: *commonSwaggerResponses
+
+/follow/followers:
+  post:
+    consumes: *commonConsumes
+    produces: *commonProduces
+    x-amazon-apigateway-integration:
+      type: aws
+      httpMethod: POST
+      uri:
+        Fn::Sub: arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${getFollowersFunction.Arn}/invocations
+      requestTemplates: *commonRequestTemplates
+      responses: *commonAmazonResponses
+    responses: *commonSwaggerResponses
+
+/follow/follower/status:
+  post:
+    consumes: *commonConsumes
+    produces: *commonProduces
+    x-amazon-apigateway-integration:
+      type: aws
+      httpMethod: POST
+      uri:
+        Fn::Sub: arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${getFollowerStatusFunction.Arn}/invocations
+      requestTemplates: *commonRequestTemplates
+      responses: *commonAmazonResponses
+    responses: *commonSwaggerResponses
+
+/follow/followee/count:
+  post:
+    consumes: *commonConsumes
+    produces: *commonProduces
+    x-amazon-apigateway-integration:
+      type: aws
+      httpMethod: POST
+      uri:
+        Fn::Sub: arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${getFolloweeCountFunction.Arn}/invocations
+      requestTemplates: *commonRequestTemplates
+      responses: *commonAmazonResponses
+    responses: *commonSwaggerResponses
+
+/follow/follower/count:
+  post:
+    consumes: *commonConsumes
+    produces: *commonProduces
+    x-amazon-apigateway-integration:
+      type: aws
+      httpMethod: POST
+      uri:
+        Fn::Sub: arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${getFollowerCountFunction.Arn}/invocations
+      requestTemplates: *commonRequestTemplates
+      responses: *commonAmazonResponses
+    responses: *commonSwaggerResponses
+
+/follow/follower/add:
+  post:
+    consumes: *commonConsumes
+    produces: *commonProduces
+    x-amazon-apigateway-integration:
+      type: aws
+      httpMethod: POST
+      uri:
+        Fn::Sub: arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${followFunction.Arn}/invocations
+      requestTemplates: *commonRequestTemplates
+      responses: *commonAmazonResponses
+    responses: *commonSwaggerResponses
+
+/follow/follower/remove:
+  post:
+    consumes: *commonConsumes
+    produces: *commonProduces
+    x-amazon-apigateway-integration:
+      type: aws
+      httpMethod: POST
+      uri:
+        Fn::Sub: arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${unfollowFunction.Arn}/invocations
+      requestTemplates: *commonRequestTemplates
+      responses: *commonAmazonResponses
+    responses: *commonSwaggerResponses

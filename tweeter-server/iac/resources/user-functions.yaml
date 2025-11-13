@@ -1,0 +1,55 @@
+userGetFunction:
+  Type: AWS::Serverless::Function
+  Properties:
+    FunctionName: userGetFunction
+    Handler: src/lambda/user/GetUserLambda.handler
+    Policies: *commonPolicies
+    Events:
+      PostApi:
+        Type: Api
+        Properties:
+          RestApiId: !Ref tweeterApi
+          Path: /user/get
+          Method: POST
+
+userCreateFunction:
+  Type: AWS::Serverless::Function
+  Properties:
+    FunctionName: userCreateFunction
+    Handler: src/lambda/user/CreateUserLambda.handler
+    Policies: *commonPolicies
+    Events:
+      PostApi:
+        Type: Api
+        Properties:
+          RestApiId: !Ref tweeterApi
+          Path: /user/create
+          Method: POST
+
+userLoginFunction:
+  Type: AWS::Serverless::Function
+  Properties:
+    FunctionName: userLoginFunction
+    Handler: src/lambda/user/LoginUserLambda.handler
+    Policies: *commonPolicies
+    Events:
+      PostApi:
+        Type: Api
+        Properties:
+          RestApiId: !Ref tweeterApi
+          Path: /user/login
+          Method: POST
+
+userLogoutFunction:
+  Type: AWS::Serverless::Function
+  Properties:
+    FunctionName: userLogoutFunction
+    Handler: src/lambda/user/LogoutUserLambda.handler
+    Policies: *commonPolicies
+    Events:
+      PostApi:
+        Type: Api
+        Properties:
+          RestApiId: !Ref tweeterApi
+          Path: /user/logout
+          Method: POST
