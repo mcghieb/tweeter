@@ -97,6 +97,8 @@ Resources:
           # User endpoints
           /user/get:
             post:
+              summary: Gets a user
+              description: 'curl -X POST https://api.example.com/user/get -H "Content-Type: application/json" -d ''{"authToken":"abc123","alias":"@johndoe"}'''
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
@@ -109,6 +111,8 @@ Resources:
               responses: *commonSwaggerResponses
           /user/create:
             post:
+              summary: Creates a user
+              description: 'curl -X POST https://api.example.com/user/create -H "Content-Type: application/json" -d ''{"firstName":"John","lastName":"Doe","alias":"@johndoe","password":"password123","imageBase64":"data:image/png;base64,..."}'''
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
@@ -121,6 +125,8 @@ Resources:
               responses: *commonSwaggerResponses
           /user/login:
             post:
+              summary: Authenticates a user
+              description: 'curl -X POST https://api.example.com/user/login -H "Content-Type: application/json" -d ''{"alias":"@johndoe","password":"password123"}'''
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
@@ -133,6 +139,8 @@ Resources:
               responses: *commonSwaggerResponses
           /user/logout:
             post:
+              summary: Logs a user out
+              description: 'curl -X POST https://api.example.com/user/logout -H "Content-Type: application/json" -d ''{"authToken":"abc123"}'''
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
@@ -146,6 +154,8 @@ Resources:
           # Follow endpoints
           /follow/followees:
             post:
+              summary: Gets a paginated set of followees
+              description: 'curl -X POST https://api.example.com/follow/followees -H "Content-Type: application/json" -d ''{"authToken":"abc123","userAlias":"@johndoe","pageSize":10,"lastItem":null}'''
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
@@ -158,6 +168,8 @@ Resources:
               responses: *commonSwaggerResponses
           /follow/followers:
             post:
+              summary: Gets a paginated set of followers
+              description: 'curl -X POST https://api.example.com/follow/followers -H "Content-Type: application/json" -d ''{"authToken":"abc123","userAlias":"@johndoe","pageSize":10,"lastItem":null}'''
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
@@ -170,6 +182,8 @@ Resources:
               responses: *commonSwaggerResponses
           /follow/follower/status:
             post:
+              summary: Gets a follower's status
+              description: 'curl -X POST https://api.example.com/follow/follower/status -H "Content-Type: application/json" -d ''{"authToken":"abc123","userAlias":"@johndoe","selectedUserAlias":"@janedoe"}'''
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
@@ -182,6 +196,8 @@ Resources:
               responses: *commonSwaggerResponses
           /follow/followee/count:
             post:
+              summary: Gets the followee count of a user
+              description: 'curl -X POST https://api.example.com/follow/followee/count -H "Content-Type: application/json" -d ''{"authToken":"abc123","userAlias":"@johndoe"}'''
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
@@ -194,6 +210,8 @@ Resources:
               responses: *commonSwaggerResponses
           /follow/follower/count:
             post:
+              summary: Gets the follower count of a user
+              description: 'curl -X POST https://api.example.com/follow/follower/count -H "Content-Type: application/json" -d ''{"authToken":"abc123","userAlias":"@johndoe"}'''
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
@@ -206,6 +224,8 @@ Resources:
               responses: *commonSwaggerResponses
           /follow/follower/add:
             post:
+              summary: Follows a target user
+              description: 'curl -X POST https://api.example.com/follow/follower/add -H "Content-Type: application/json" -d ''{"authToken":"abc123","userToFollow":"@janedoe"}'''
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
@@ -218,6 +238,8 @@ Resources:
               responses: *commonSwaggerResponses
           /follow/follower/remove:
             post:
+              summary: Unfollows a target user
+              description: 'curl -X POST https://api.example.com/follow/follower/remove -H "Content-Type: application/json" -d ''{"authToken":"abc123","userToUnfollow":"@janedoe"}'''
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
@@ -231,6 +253,8 @@ Resources:
           # Status endpoints
           /status/stories:
             post:
+              summary: Gets a paginated set of story items
+              description: 'curl -X POST https://api.example.com/status/stories -H "Content-Type: application/json" -d ''{"authToken":"abc123","userAlias":"@johndoe","pageSize":10,"lastItem":null}'''
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
@@ -243,6 +267,8 @@ Resources:
               responses: *commonSwaggerResponses
           /status/feed:
             post:
+              summary: Gets a paginated set of feed items
+              description: 'curl -X POST https://api.example.com/status/feed -H "Content-Type: application/json" -d ''{"authToken":"abc123","userAlias":"@johndoe","pageSize":10,"lastItem":null}'''
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
@@ -255,6 +281,8 @@ Resources:
               responses: *commonSwaggerResponses
           /status/post:
             post:
+              summary: Posts a status
+              description: 'curl -X POST https://api.example.com/status/post -H "Content-Type: application/json" -d ''{"authToken":"abc123","post":"Hello world! #greeting","timestamp":1634567890000}'''
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
@@ -309,7 +337,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: userCreateFunction
-      Handler: src/lambda/user/CreateUserLambda.handler
+      Handler: src/lambda/user/RegisterLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -337,7 +365,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: userLogoutFunction
-      Handler: src/lambda/user/LogoutUserLambda.handler
+      Handler: src/lambda/user/LogoutLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
