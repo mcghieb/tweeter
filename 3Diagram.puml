@@ -2,11 +2,12 @@
 actor User
 participant "PostStatus\nComponent" as PostStatus
 participant "PostStatusPresenter" as Presenter
-participant "PostStatusService" as Service
+participant "ClientStatusService" as ClientService
 participant "ServerFacade" as Facade
 participant "ClientCommunicator" as Communicator
 participant "API Gateway" as Gateway
 participant "PostStatusLambda" as Lambda
+participant "ServerStatusService" as ServerService
 
 User -> PostStatus: submitPost(mouseEvent)
 activate PostStatus
@@ -14,10 +15,10 @@ activate PostStatus
 PostStatus -> Presenter: postStatus(authToken, currentUser)
 activate Presenter
 
-Presenter -> Service: postStatus(authToken, status: Status)
-activate Service
+Presenter -> ClientService: postStatus(authToken, status: Status)
+activate ClientService
 
-Service -> Facade: postStatus(request: PostStatusRequest)
+ClientService -> Facade: postStatus(request: PostStatusRequest)
 activate Facade
 
 Facade -> Communicator: doPost<PostStatusRequest, TweeterResponse>\n(request, "/status/post")
@@ -29,6 +30,12 @@ activate Gateway
 Gateway -> Lambda: handler(request: PostStausRequest)
 activate Lambda
 
+Lambda -> ServerService: postStatus(authToken: string, newStatus: StatusDto) 
+activate ServerService
+
+ServerService --> Lambda: Promise<void>\n
+deactivate ServerService
+
 Lambda --> Gateway: Promise<TweeterResponse>\n(success, message)
 deactivate Lambda
 
@@ -38,11 +45,11 @@ deactivate Gateway
 Communicator --> Facade: Promise<void>
 deactivate Communicator
 
-Facade --> Service: Promise<void>
+Facade --> ClientService: Promise<void>
 deactivate Facade
 
-Service --> Presenter: Promise<void>
-deactivate Service
+ClientService --> Presenter: Promise<void>
+deactivate ClientService
 
 Presenter -> PostStatus: displayInfoMessage("Status Posted!", 200)
 deactivate Presenter
