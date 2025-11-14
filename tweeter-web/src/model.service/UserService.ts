@@ -1,5 +1,4 @@
-import { Buffer } from "buffer";
-import { AuthToken, User, FakeData, GetUserRequest, LoginRequest, RegisterRequest, AuthenticatedRequest } from "tweeter-shared";
+import { AuthToken, User, GetUserRequest, LoginRequest, RegisterRequest, AuthenticatedRequest } from "tweeter-shared";
 import { Service } from "./Service";
 
 export class UserService extends Service {
