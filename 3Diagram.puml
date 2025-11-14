@@ -1,0 +1,54 @@
+@startuml
+actor User
+participant "PostStatus\nComponent" as PostStatus
+participant "PostStatusPresenter" as Presenter
+participant "PostStatusService" as Service
+participant "ServerFacade" as Facade
+participant "ClientCommunicator" as Communicator
+participant "API Gateway" as Gateway
+participant "PostStatusLambda" as Lambda
+
+User -> PostStatus: submitPost(mouseEvent)
+activate PostStatus
+
+PostStatus -> Presenter: postStatus(authToken, currentUser)
+activate Presenter
+
+Presenter -> Service: postStatus(authToken, status: Status)
+activate Service
+
+Service -> Facade: postStatus(request: PostStatusRequest)
+activate Facade
+
+Facade -> Communicator: doPost<PostStatusRequest, TweeterResponse>\n(request, "/status/post")
+activate Communicator
+
+Communicator -> Gateway: POST /status/post\n<PostStatusRequest>
+activate Gateway
+
+Gateway -> Lambda: handler(request: PostStausRequest)
+activate Lambda
+
+Lambda --> Gateway: Promise<TweeterResponse>\n(success, message)
+deactivate Lambda
+
+Gateway --> Communicator: Promise<TweeterResponse>\n(success, message)
+deactivate Gateway
+
+Communicator --> Facade: Promise<void>
+deactivate Communicator
+
+Facade --> Service: Promise<void>
+deactivate Facade
+
+Service --> Presenter: Promise<void>
+deactivate Service
+
+Presenter -> PostStatus: displayInfoMessage("Status Posted!", 200)
+deactivate Presenter
+activate PostStatus
+
+PostStatus --> User: Message Displayed via Toast
+deactivate PostStatus
+
+@enduml
