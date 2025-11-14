@@ -98,7 +98,9 @@ Resources:
           /user/get:
             post:
               summary: Gets a user
-              description: 'curl -X POST https://api.example.com/user/get -H "Content-Type: application/json" -d ''{"authToken":"abc123","alias":"@johndoe"}'''
+              description: |
+                curl -X POST https://api.example.com/user/get -H "Content-Type: application/json" -d '{"authToken":"abc123","alias":"@johndoe"}'
+                Response: {"success":true,"message":null,"user":{"firstName":"John","lastName":"Doe","alias":"@johndoe","imageUrl":"https://example.com/image.jpg"}}
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
@@ -112,7 +114,9 @@ Resources:
           /user/create:
             post:
               summary: Creates a user
-              description: 'curl -X POST https://api.example.com/user/create -H "Content-Type: application/json" -d ''{"firstName":"John","lastName":"Doe","alias":"@johndoe","password":"password123","imageBase64":"data:image/png;base64,..."}'''
+              description: |
+                curl -X POST https://api.example.com/user/create -H "Content-Type: application/json" -d '{"firstName":"John","lastName":"Doe","alias":"@johndoe","password":"password123","imageBase64":"data:image/png;base64,..."}'
+                Response: {"success":true,"message":null,"user":{"firstName":"John","lastName":"Doe","alias":"@johndoe","imageUrl":"https://example.com/image.jpg"},"authToken":{"token":"abc123xyz","timestamp":1634567890000}}
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
@@ -126,7 +130,9 @@ Resources:
           /user/login:
             post:
               summary: Authenticates a user
-              description: 'curl -X POST https://api.example.com/user/login -H "Content-Type: application/json" -d ''{"alias":"@johndoe","password":"password123"}'''
+              description: |
+                curl -X POST https://api.example.com/user/login -H "Content-Type: application/json" -d '{"alias":"@johndoe","password":"password123"}'
+                Response: {"success":true,"message":null,"user":{"firstName":"John","lastName":"Doe","alias":"@johndoe","imageUrl":"https://example.com/image.jpg"},"authToken":{"token":"abc123xyz","timestamp":1634567890000}}
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
@@ -140,7 +146,9 @@ Resources:
           /user/logout:
             post:
               summary: Logs a user out
-              description: 'curl -X POST https://api.example.com/user/logout -H "Content-Type: application/json" -d ''{"authToken":"abc123"}'''
+              description: |
+                curl -X POST https://api.example.com/user/logout -H "Content-Type: application/json" -d '{"authToken":"abc123"}'
+                Response: {"success":true,"message":null}
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
@@ -155,7 +163,9 @@ Resources:
           /follow/followees:
             post:
               summary: Gets a paginated set of followees
-              description: 'curl -X POST https://api.example.com/follow/followees -H "Content-Type: application/json" -d ''{"authToken":"abc123","userAlias":"@johndoe","pageSize":10,"lastItem":null}'''
+              description: |
+                curl -X POST https://api.example.com/follow/followees -H "Content-Type: application/json" -d '{"authToken":"abc123","userAlias":"@johndoe","pageSize":10,"lastItem":null}'
+                Response: {"success":true,"message":null,"items":[{"firstName":"Jane","lastName":"Doe","alias":"@janedoe","imageUrl":"https://example.com/image.jpg"}],"hasMore":true}
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
@@ -169,7 +179,9 @@ Resources:
           /follow/followers:
             post:
               summary: Gets a paginated set of followers
-              description: 'curl -X POST https://api.example.com/follow/followers -H "Content-Type: application/json" -d ''{"authToken":"abc123","userAlias":"@johndoe","pageSize":10,"lastItem":null}'''
+              description: |
+                curl -X POST https://api.example.com/follow/followers -H "Content-Type: application/json" -d '{"authToken":"abc123","userAlias":"@johndoe","pageSize":10,"lastItem":null}'
+                Response: {"success":true,"message":null,"items":[{"firstName":"Jane","lastName":"Doe","alias":"@janedoe","imageUrl":"https://example.com/image.jpg"}],"hasMore":true}
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
@@ -183,7 +195,9 @@ Resources:
           /follow/follower/status:
             post:
               summary: Gets a follower's status
-              description: 'curl -X POST https://api.example.com/follow/follower/status -H "Content-Type: application/json" -d ''{"authToken":"abc123","userAlias":"@johndoe","selectedUserAlias":"@janedoe"}'''
+              description: |
+                curl -X POST https://api.example.com/follow/follower/status -H "Content-Type: application/json" -d '{"authToken":"abc123","userAlias":"@johndoe","selectedUserAlias":"@janedoe"}'
+                Response: {"success":true,"message":null,"isFollower":true}
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
@@ -197,7 +211,9 @@ Resources:
           /follow/followee/count:
             post:
               summary: Gets the followee count of a user
-              description: 'curl -X POST https://api.example.com/follow/followee/count -H "Content-Type: application/json" -d ''{"authToken":"abc123","userAlias":"@johndoe"}'''
+              description: |
+                curl -X POST https://api.example.com/follow/followee/count -H "Content-Type: application/json" -d '{"authToken":"abc123","userAlias":"@johndoe"}'
+                Response: {"success":true,"message":null,"count":42}
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
@@ -211,7 +227,9 @@ Resources:
           /follow/follower/count:
             post:
               summary: Gets the follower count of a user
-              description: 'curl -X POST https://api.example.com/follow/follower/count -H "Content-Type: application/json" -d ''{"authToken":"abc123","userAlias":"@johndoe"}'''
+              description: |
+                curl -X POST https://api.example.com/follow/follower/count -H "Content-Type: application/json" -d '{"authToken":"abc123","userAlias":"@johndoe"}'
+                Response: {"success":true,"message":null,"count":128}
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
@@ -225,7 +243,9 @@ Resources:
           /follow/follower/add:
             post:
               summary: Follows a target user
-              description: 'curl -X POST https://api.example.com/follow/follower/add -H "Content-Type: application/json" -d ''{"authToken":"abc123","userToFollow":"@janedoe"}'''
+              description: |
+                curl -X POST https://api.example.com/follow/follower/add -H "Content-Type: application/json" -d '{"authToken":"abc123","userToFollow":"@janedoe"}'
+                Response: {"success":true,"message":null}
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
@@ -239,7 +259,9 @@ Resources:
           /follow/follower/remove:
             post:
               summary: Unfollows a target user
-              description: 'curl -X POST https://api.example.com/follow/follower/remove -H "Content-Type: application/json" -d ''{"authToken":"abc123","userToUnfollow":"@janedoe"}'''
+              description: |
+                curl -X POST https://api.example.com/follow/follower/remove -H "Content-Type: application/json" -d '{"authToken":"abc123","userToUnfollow":"@janedoe"}'
+                Response: {"success":true,"message":null}
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
@@ -254,7 +276,9 @@ Resources:
           /status/stories:
             post:
               summary: Gets a paginated set of story items
-              description: 'curl -X POST https://api.example.com/status/stories -H "Content-Type: application/json" -d ''{"authToken":"abc123","userAlias":"@johndoe","pageSize":10,"lastItem":null}'''
+              description: |
+                curl -X POST https://api.example.com/status/stories -H "Content-Type: application/json" -d '{"authToken":"abc123","userAlias":"@johndoe","pageSize":10,"lastItem":null}'
+                Response: {"success":true,"message":null,"items":[{"post":"Hello world! #greeting","user":{"firstName":"John","lastName":"Doe","alias":"@johndoe","imageUrl":"https://example.com/image.jpg"},"timestamp":1634567890000,"segments":[]}],"hasMore":false}
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
@@ -268,7 +292,9 @@ Resources:
           /status/feed:
             post:
               summary: Gets a paginated set of feed items
-              description: 'curl -X POST https://api.example.com/status/feed -H "Content-Type: application/json" -d ''{"authToken":"abc123","userAlias":"@johndoe","pageSize":10,"lastItem":null}'''
+              description: |
+                curl -X POST https://api.example.com/status/feed -H "Content-Type: application/json" -d '{"authToken":"abc123","userAlias":"@johndoe","pageSize":10,"lastItem":null}'
+                Response: {"success":true,"message":null,"items":[{"post":"Hello world! #greeting","user":{"firstName":"Jane","lastName":"Doe","alias":"@janedoe","imageUrl":"https://example.com/image.jpg"},"timestamp":1634567890000,"segments":[]}],"hasMore":false}
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
@@ -282,7 +308,9 @@ Resources:
           /status/post:
             post:
               summary: Posts a status
-              description: 'curl -X POST https://api.example.com/status/post -H "Content-Type: application/json" -d ''{"authToken":"abc123","post":"Hello world! #greeting","timestamp":1634567890000}'''
+              description: |
+                curl -X POST https://api.example.com/status/post -H "Content-Type: application/json" -d '{"authToken":"abc123","post":"Hello world! #greeting","timestamp":1634567890000}'
+                Response: {"success":true,"message":null}
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
