@@ -1,17 +1,17 @@
 import type { GetUserRequest, UserResponse } from "tweeter-shared"
 import { UserService } from "../../model/service/UserService"
+import { AuthService } from "../../model/service/AuthService";
 
 export const handler = async (request: GetUserRequest): Promise<UserResponse> => {
-  try {
-    const service = new UserService();
-    const user = await service.getUser(request.token, request.alias);
+  const service = new UserService();
+  const authService = new AuthService();
+  await authService.checkAuthentication(request.token);
 
-    return {
-      success: true,
-      message: null,
-      user: user
-    }
-  } catch (error) {
-    throw error;
+  const user = await service.getUser(request.alias);
+
+  return {
+    success: true,
+    message: null,
+    user: user
   }
 }

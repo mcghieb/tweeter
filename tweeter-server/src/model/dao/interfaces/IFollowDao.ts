@@ -11,19 +11,18 @@ export interface IFollowDao {
     lastFolloweeAlias: string | null
   ): Promise<[string[], boolean]>;
 
-  getFollower(
-    authToken: string,
+  checkFollower(
     user: string,
     selectedUser: string
-  ): Promise<string | null>;
+  ): Promise<boolean>;
 
   addFollow(
-    authToken: string,
+    currentUser: string,
     targetUser: string
   ): Promise<void>;
 
   removeFollow(
-    authToken: string,
+    currentUser: string,
     targetUser: string
   ): Promise<void>;
 }

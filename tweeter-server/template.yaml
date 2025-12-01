@@ -65,17 +65,22 @@ Resources:
           default:
             statusCode: 200
             responseParameters: *commonCorsHeaders
-          ".*bad-request.*":
+          ".*BadRequest.*":
             statusCode: 400
             responseParameters: *commonCorsHeaders
             responseTemplates:
               application/json: '{ "error": "$input.path(''$.errorMessage'')" }'
-          ".*unauthorized.*":
+          ".*Unauthenticated.*":
             statusCode: 401
             responseParameters: *commonCorsHeaders
             responseTemplates:
               application/json: '{ "error": "$input.path(''$.errorMessage'')" }'
-          ".*internal-server-error.*":
+          ".*Unauthorized.*":
+            statusCode: 403
+            responseParameters: *commonCorsHeaders
+            responseTemplates:
+              application/json: '{ "error": "$input.path(''$.errorMessage'')" }'
+          ".*InternalServerError.*":
             statusCode: 500
             responseParameters: *commonCorsHeaders
             responseTemplates:
@@ -88,6 +93,9 @@ Resources:
             description: "Bad Request"
             headers: *commonSwaggerResponseHeaders
           "401":
+            description: "Unauthenticated"
+            headers: *commonSwaggerResponseHeaders
+          "403":
             description: "Unauthorized"
             headers: *commonSwaggerResponseHeaders
           "500":
@@ -568,14 +576,14 @@ Resources:
     Properties:
       TableName: follows
       AttributeDefinitions:
-        - AttributeName: follower_alias
+        - AttributeName: followerAlias
           AttributeType: S
-        - AttributeName: followee_alias
+        - AttributeName: followeeAlias
           AttributeType: S
       KeySchema:
-        - AttributeName: follower_alias
+        - AttributeName: followerAlias
           KeyType: HASH
-        - AttributeName: followee_alias
+        - AttributeName: followeeAlias
           KeyType: RANGE
       BillingMode: PROVISIONED
       ProvisionedThroughput:
@@ -584,9 +592,9 @@ Resources:
       GlobalSecondaryIndexes:
         - IndexName: follow_index
           KeySchema:
-            - AttributeName: followee_alias
+            - AttributeName: followeeAlias
               KeyType: HASH
-            - AttributeName: follower_alias
+            - AttributeName: followerAlias
               KeyType: RANGE
           ProvisionedThroughput:
             ReadCapacityUnits: 1
@@ -614,12 +622,12 @@ Resources:
     Properties:
       TableName: posts
       AttributeDefinitions:
-        - AttributeName: author_alias
+        - AttributeName: authorAlias
           AttributeType: S
         - AttributeName: timestamp
           AttributeType: N
       KeySchema:
-        - AttributeName: author_alias
+        - AttributeName: authorAlias
           KeyType: HASH
         - AttributeName: timestamp
           KeyType: RANGE
@@ -633,12 +641,12 @@ Resources:
     Properties:
       TableName: feeds
       AttributeDefinitions:
-        - AttributeName: receiver_alias
+        - AttributeName: receiverAlias
           AttributeType: S
         - AttributeName: timestamp
           AttributeType: N
       KeySchema:
-        - AttributeName: receiver_alias
+        - AttributeName: receiverAlias
           KeyType: HASH
         - AttributeName: timestamp
           KeyType: RANGE

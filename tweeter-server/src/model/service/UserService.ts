@@ -7,8 +7,6 @@ import bcrypt from "bcryptjs";
 import { UserEntity } from "../dao/entity/UserEntity";
 import { IImageDao } from "../dao/interfaces/IImageDao";
 
-// FIXME: throw string values need to map to api-gateway integration responses
-// for correct error code propagation.
 export class UserService implements Service {
   private _authDao: IAuthDao;
   private _userDao: IUserDao;
@@ -22,16 +20,12 @@ export class UserService implements Service {
   }
 
   public async getUser(
-    authToken: string,
     alias: string
   ): Promise<UserDto> {
-    if (!(await this._authDao.validateToken(authToken))) {
-      throw new Error("Not authenticated");
-    }
     const user = await this._userDao.getUser(alias);
 
     if (!user) {
-      throw new Error("Invalid alias");
+      throw new Error("[InternalServerError] User not found");
     }
 
     const dto: UserDto = {
@@ -50,12 +44,12 @@ export class UserService implements Service {
   ): Promise<[UserDto, AuthTokenDto]> {
     const user: UserEntity | null = await this._userDao.getUser(alias);
     if (!user) {
-      throw new Error("Invalid alias or password");
+      throw new Error("[Unauthorized]");
     }
 
     const passwordMatches = await bcrypt.compare(password, user.passwordHash);
     if (!passwordMatches) {
-      throw new Error("Invalid alias or password");
+      throw new Error("[Unauthorized]");
     }
 
     const userDto: UserDto = {
@@ -89,7 +83,7 @@ export class UserService implements Service {
     // check if user exists, throw if so
     const isUser = await this._userDao.getUser(alias)
     if (isUser) {
-      throw new Error("register failed");
+      throw new Error("[InternalServerError] user not found");
     }
 
     // do image stuff and return the link to the s3 bucket

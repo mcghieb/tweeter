@@ -61,4 +61,20 @@ export class DynamoDbAuthDao implements IAuthDao {
 
     return true;
   }
+
+  public async getAlias(token: string): Promise<string | null> {
+    const params = {
+      TableName: this._tableName,
+      Key: {
+        token: token
+      }
+    }
+
+    const result = await this._client.send(new GetCommand(params));
+    if (!result.Item) {
+      return null;
+    }
+
+    return result.Item.alias
+  }
 }
