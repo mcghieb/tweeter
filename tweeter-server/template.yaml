@@ -351,7 +351,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: userGetFunction
-      Handler: src/lambda/user/GetUserLambda.handler
+      Handler: lambda/user/GetUserLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -365,7 +365,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: userCreateFunction
-      Handler: src/lambda/user/RegisterLambda.handler
+      Handler: lambda/user/RegisterLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -379,7 +379,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: userLoginFunction
-      Handler: src/lambda/user/LoginUserLambda.handler
+      Handler: lambda/user/LoginUserLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -393,7 +393,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: userLogoutFunction
-      Handler: src/lambda/user/LogoutLambda.handler
+      Handler: lambda/user/LogoutLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -407,7 +407,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: getFolloweesFunction
-      Handler: src/lambda/follow/GetFolloweesLambda.handler
+      Handler: lambda/follow/GetFolloweesLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -421,7 +421,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: getFollowersFunction
-      Handler: src/lambda/follow/GetFollowersLambda.handler
+      Handler: lambda/follow/GetFollowersLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -435,7 +435,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: getFollowerStatusFunction
-      Handler: src/lambda/follow/GetFollowerStatusLambda.handler
+      Handler: lambda/follow/GetFollowerStatusLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -449,7 +449,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: getFolloweeCountFunction
-      Handler: src/lambda/follow/GetFolloweeCountLambda.handler
+      Handler: lambda/follow/GetFolloweeCountLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -463,7 +463,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: getFollowerCountFunction
-      Handler: src/lambda/follow/GetFollowerCountLambda.handler
+      Handler: lambda/follow/GetFollowerCountLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -477,7 +477,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: followFunction
-      Handler: src/lambda/follow/FollowLambda.handler
+      Handler: lambda/follow/FollowLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -491,7 +491,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: unfollowFunction
-      Handler: src/lambda/follow/UnfollowLambda.handler
+      Handler: lambda/follow/UnfollowLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -505,7 +505,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: getStoriesFunction
-      Handler: src/lambda/status/GetStoriesLambda.handler
+      Handler: lambda/status/GetStoriesLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -519,7 +519,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: getFeedFunction
-      Handler: src/lambda/status/GetFeedLambda.handler
+      Handler: lambda/status/GetFeedLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -533,7 +533,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: postStatusFunction
-      Handler: src/lambda/status/PostStatusLambda.handler
+      Handler: lambda/status/PostStatusLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -673,3 +673,20 @@ Resources:
             WriteCapacityUnits: 1
           Projection:
             ProjectionType: ALL
+
+  #
+  # S3 Buckets
+  #
+  imageS3Bucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: mcghieb-cs340-tweeter-images
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: ObjectWriter
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+        BlockPublicPolicy: false
+        IgnorePublicAcls: false
+        RestrictPublicBuckets: false
+      AccessControl: PublicRead
