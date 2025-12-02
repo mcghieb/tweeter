@@ -2,6 +2,8 @@ import { UserDto } from "tweeter-shared";
 import { Service } from "./Service";
 import { IAuthDao } from "../dao/interfaces/IAuthDao";
 import { IFollowDao } from "../dao/interfaces/IFollowDao";
+import { IPostDao } from "../dao/interfaces/IPostDao";
+import { IFeedsDao } from "../dao/interfaces/IFeedsDao";
 import { DaoFactory } from "../dao/DaoFactory";
 import { IUserDao } from "../dao/interfaces/IUserDao";
 import { UserEntity } from "../dao/entity/UserEntity";
@@ -10,12 +12,16 @@ export class FollowService implements Service {
   private readonly _authDao: IAuthDao;
   private readonly _followDao: IFollowDao;
   private readonly _userDao: IUserDao;
+  private readonly _postDao: IPostDao;
+  private readonly _feedsDao: IFeedsDao;
 
   constructor() {
     const factory = DaoFactory.getInstance();
     this._authDao = factory.createAuthDao();
     this._followDao = factory.createFollowDao();
     this._userDao = factory.createUserDao();
+    this._postDao = factory.createPostDao();
+    this._feedsDao = factory.createFeedsDao();
   }
 
   public async loadMoreFollowers(
@@ -93,29 +99,33 @@ export class FollowService implements Service {
 
   public async unfollow(
     currentUserAlias: string,
-    targetUser: UserDto
+    targetUserAlias: string
   ): Promise<void> {
     // decrement targetUser follower count (userDao)
-    await this._userDao.updateFollowerCount(targetUser.alias, -1);
+    await this._userDao.updateFollowerCount(targetUserAlias, -1);
 
     // decrement currentUser followee count (userDao)
     await this._userDao.updateFolloweeCount(currentUserAlias, -1);
 
     // remove FollowEntity from table (followerAlias, followeeAlias)
-    await this._followDao.removeFollow(currentUserAlias, targetUser.alias);
+    await this._followDao.removeFollow(currentUserAlias, targetUserAlias);
   }
 
   public async follow(
     currentUserAlias: string,
-    targetUser: UserDto
+    targetUserAlias: string
   ) {
     // increment targetUser follower count
-    await this._userDao.updateFollowerCount(targetUser.alias, 1);
+    await this._userDao.updateFollowerCount(targetUserAlias, 1);
 
     // increment currentUser followee count
     await this._userDao.updateFolloweeCount(currentUserAlias, 1);
 
     // add FollowEntity to table (followerAlias, followeeAlias)
-    await this._followDao.addFollow(currentUserAlias, targetUser.alias);
+    await this._followDao.addFollow(currentUserAlias, targetUserAlias);
+
+    // backfill currentUser's feed with targetUser's existing posts
+    const posts = await this._postDao.getPosts(targetUserAlias, 100, undefined);
+    await this._feedsDao.batchAddToFeed(currentUserAlias, posts);
   }
 }

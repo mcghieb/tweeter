@@ -59,15 +59,39 @@ export class DynamoDbFollowDao implements IFollowDao {
       },
       Limit: pageSize,
       ExclusiveStartKey: lastFolloweeAlias ? {
-        followerAlias: lastFolloweeAlias,
-        followeeAlias: followerAlias
+        followerAlias: followerAlias,
+        followeeAlias: lastFolloweeAlias
       } : undefined
     }
 
     const result = await this._client.send(new QueryCommand(params));
-    const items = result.Items?.map((item) => item.followerAlias) ?? []
+    const items = result.Items?.map((item) => item.followeeAlias) ?? []
 
     return [items, !!result.LastEvaluatedKey]
+  }
+
+  public async getAllFollowers(followeeAlias: string): Promise<string[]> {
+    const allFollowers: string[] = [];
+    let lastKey: Record<string, any> | undefined = undefined;
+
+    do {
+      const params: QueryCommandInput = {
+        TableName: this._tableName,
+        IndexName: "follow_index",
+        KeyConditionExpression: "followeeAlias = :followee",
+        ExpressionAttributeValues: {
+          ":followee": followeeAlias,
+        },
+        ExclusiveStartKey: lastKey,
+      };
+
+      const result = await this._client.send(new QueryCommand(params));
+      const items = result.Items?.map((item) => item.followerAlias) ?? [];
+      allFollowers.push(...items);
+      lastKey = result.LastEvaluatedKey;
+    } while (lastKey);
+
+    return allFollowers;
   }
 
   public async checkFollower(

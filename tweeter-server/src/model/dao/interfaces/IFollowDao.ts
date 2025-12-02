@@ -11,6 +11,8 @@ export interface IFollowDao {
     lastFolloweeAlias: string | null
   ): Promise<[string[], boolean]>;
 
+  getAllFollowers(followeeAlias: string): Promise<string[]>;
+
   checkFollower(
     user: string,
     selectedUser: string

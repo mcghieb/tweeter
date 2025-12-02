@@ -645,6 +645,8 @@ Resources:
           AttributeType: S
         - AttributeName: timestamp
           AttributeType: N
+        - AttributeName: authorAlias
+          AttributeType: S
       KeySchema:
         - AttributeName: receiverAlias
           KeyType: HASH
@@ -654,6 +656,18 @@ Resources:
       ProvisionedThroughput:
         ReadCapacityUnits: 1
         WriteCapacityUnits: 1
+      GlobalSecondaryIndexes:
+        - IndexName: receiver_author_index
+          KeySchema:
+            - AttributeName: receiverAlias
+              KeyType: HASH
+            - AttributeName: authorAlias
+              KeyType: RANGE
+          ProvisionedThroughput:
+            ReadCapacityUnits: 1
+            WriteCapacityUnits: 1
+          Projection:
+            ProjectionType: ALL
 
   authTable:
     Type: AWS::DynamoDB::Table
@@ -691,10 +705,21 @@ Resources:
       BucketName: mcghieb-cs340-tweeter-images
       OwnershipControls:
         Rules:
-          - ObjectOwnership: ObjectWriter
+          - ObjectOwnership: BucketOwnerPreferred
       PublicAccessBlockConfiguration:
         BlockPublicAcls: false
         BlockPublicPolicy: false
         IgnorePublicAcls: false
         RestrictPublicBuckets: false
-      AccessControl: PublicRead
+
+  imageS3BucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref imageS3Bucket
+      PolicyDocument:
+        Statement:
+          - Sid: PublicReadGetObject
+            Effect: Allow
+            Principal: '*'
+            Action: 's3:GetObject'
+            Resource: !Sub '${imageS3Bucket.Arn}/*'
