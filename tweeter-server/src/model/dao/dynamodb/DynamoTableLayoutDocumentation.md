@@ -6,7 +6,7 @@ Required Tables:
   -  Global Index: follow_index
       -  Partition key: followeeAlias (string)
       -  Sort key: followerAlias (string)
-	-  Attributes: firstName, lastName, password_hash, imageUrl, followerCount, followeeCount
+	-  Attributes: firstName, lastName, passwordHash, imageUrl, followerCount, followeeCount
 2. users - Store user account data
 	-  Partition key: alias (string)
 	-  Attributes: firstName, lastName, passwordHash, imageUrl, followerCount, followeeCount
