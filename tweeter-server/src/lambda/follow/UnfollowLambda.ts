@@ -1,17 +1,13 @@
 import { FollowActionRequest, TweeterResponse } from "tweeter-shared";
 import { FollowService } from "../../model/service/FollowService";
-import { AuthService } from "../../model/service/AuthService";
+import { authenticatedLambdaWithAlias } from "../LambdaWrapper";
 
-export const handler = async (request: FollowActionRequest): Promise<TweeterResponse> => {
+export const handler = authenticatedLambdaWithAlias(async (request: FollowActionRequest, currentUserAlias: string): Promise<TweeterResponse> => {
   const service = new FollowService();
-  const authService = new AuthService();
-  await authService.checkAuthentication(request.token);
-  const currentUserAlias = await authService.getAlias(request.token);
-
-  await service.unfollow(currentUserAlias, request.targetUser);
+  await service.unfollow(currentUserAlias, request.targetUser.alias);
 
   return {
     success: true,
     message: null
   }
-}
+})

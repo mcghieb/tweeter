@@ -1,12 +1,13 @@
 import { PagedItemRequest, PagedItemResponse, StatusDto } from "tweeter-shared";
 import { StatusService } from "../../model/service/StatusService";
+import { authenticatedLambda } from "../LambdaWrapper";
 
-export const handler = async (
+export const handler = authenticatedLambda(async (
   request: PagedItemRequest<StatusDto | null>
 ): Promise<PagedItemResponse<StatusDto>> => {
   const service = new StatusService();
+
   const [stories, hasMore] = await service.loadMoreFeedItems(
-    request.token,
     request.userAlias,
     request.pageSize,
     request.lastItem
@@ -18,4 +19,4 @@ export const handler = async (
     items: stories,
     hasMore: hasMore
   }
-}
+})

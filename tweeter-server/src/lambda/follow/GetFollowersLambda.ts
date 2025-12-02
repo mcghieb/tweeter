@@ -1,11 +1,9 @@
 import { PagedItemRequest, PagedItemResponse, UserDto } from "tweeter-shared";
 import { FollowService } from "../../model/service/FollowService";
-import { AuthService } from "../../model/service/AuthService";
+import { authenticatedLambda } from "../LambdaWrapper";
 
-export const handler = async (request: PagedItemRequest<UserDto | null>): Promise<PagedItemResponse<UserDto>> => {
+export const handler = authenticatedLambda(async (request: PagedItemRequest<UserDto | null>): Promise<PagedItemResponse<UserDto>> => {
   const service = new FollowService();
-  const authService = new AuthService();
-  await authService.checkAuthentication(request.token) // throws if not authenticated
 
   const [items, hasMore] = await service.loadMoreFollowers(
     request.userAlias,
@@ -19,4 +17,4 @@ export const handler = async (request: PagedItemRequest<UserDto | null>): Promis
     items: items,
     hasMore: hasMore
   }
-}
+})

@@ -1,11 +1,10 @@
 import { IsFollowerRequest, IsFollowerResponse } from "tweeter-shared";
 import { FollowService } from "../../model/service/FollowService";
 import { AuthService } from "../../model/service/AuthService";
+import { authenticatedLambda } from "../LambdaWrapper";
 
-export const handler = async (request: IsFollowerRequest): Promise<IsFollowerResponse> => {
+export const handler = authenticatedLambda(async (request: IsFollowerRequest): Promise<IsFollowerResponse> => {
   const service = new FollowService();
-  const authService = new AuthService();
-  await authService.checkAuthentication(request.token);
 
   const isFollower = await service.getIsFollowerStatus(request.user, request.selectedUser)
 
@@ -14,4 +13,4 @@ export const handler = async (request: IsFollowerRequest): Promise<IsFollowerRes
     message: null,
     isFollower: isFollower
   }
-}
+})

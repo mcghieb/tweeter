@@ -1,11 +1,9 @@
 import { CountRequest, CountResponse } from "tweeter-shared";
 import { FollowService } from "../../model/service/FollowService";
-import { AuthService } from "../../model/service/AuthService";
+import { authenticatedLambda } from "../LambdaWrapper";
 
-export const handler = async (request: CountRequest): Promise<CountResponse> => {
+export const handler = authenticatedLambda(async (request: CountRequest): Promise<CountResponse> => {
   const service = new FollowService();
-  const authService = new AuthService();
-  await authService.checkAuthentication(request.token);
 
   const count = await service.getFollowerCount(request.user);
 
@@ -14,4 +12,4 @@ export const handler = async (request: CountRequest): Promise<CountResponse> => 
     message: null,
     count: count
   }
-}
+})

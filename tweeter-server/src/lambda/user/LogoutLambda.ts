@@ -1,8 +1,9 @@
 import { AuthenticatedRequest } from "tweeter-shared";
 import { TweeterResponse } from "tweeter-shared";
 import { UserService } from "../../model/service/UserService";
+import { authenticatedLambda } from "../LambdaWrapper";
 
-export const handler = async (request: AuthenticatedRequest): Promise<TweeterResponse> => {
+export const handler = authenticatedLambda(async (request: AuthenticatedRequest): Promise<TweeterResponse> => {
   const service = new UserService();
   await service.logout(request.token)
 
@@ -10,4 +11,4 @@ export const handler = async (request: AuthenticatedRequest): Promise<TweeterRes
     success: true,
     message: null
   }
-}
+})

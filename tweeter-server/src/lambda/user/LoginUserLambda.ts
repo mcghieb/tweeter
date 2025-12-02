@@ -1,7 +1,8 @@
 import { LoginRequest, LoginResponse } from "tweeter-shared";
 import { UserService } from "../../model/service/UserService";
+import { lambda } from "../LambdaWrapper";
 
-export const handler = async (request: LoginRequest): Promise<LoginResponse> => {
+export const handler = lambda(async (request: LoginRequest): Promise<LoginResponse> => {
   const service = new UserService();
   const [user, authToken] = await service.login(
     request.alias,
@@ -14,4 +15,4 @@ export const handler = async (request: LoginRequest): Promise<LoginResponse> => 
     user: user,
     authToken: authToken
   }
-}
+});

@@ -1,11 +1,9 @@
 import type { GetUserRequest, UserResponse } from "tweeter-shared"
 import { UserService } from "../../model/service/UserService"
-import { AuthService } from "../../model/service/AuthService";
+import { authenticatedLambda } from "../LambdaWrapper";
 
-export const handler = async (request: GetUserRequest): Promise<UserResponse> => {
+export const handler = authenticatedLambda(async (request: GetUserRequest): Promise<UserResponse> => {
   const service = new UserService();
-  const authService = new AuthService();
-  await authService.checkAuthentication(request.token);
 
   const user = await service.getUser(request.alias);
 
@@ -14,4 +12,4 @@ export const handler = async (request: GetUserRequest): Promise<UserResponse> =>
     message: null,
     user: user
   }
-}
+})
