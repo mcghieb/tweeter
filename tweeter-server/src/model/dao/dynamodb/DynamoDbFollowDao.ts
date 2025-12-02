@@ -6,7 +6,6 @@ import {
   QueryCommand,
   QueryCommandInput,
   GetCommand,
-  UpdateCommand,
 } from "@aws-sdk/lib-dynamodb";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 
@@ -19,7 +18,6 @@ export class DynamoDbFollowDao implements IFollowDao {
     this._client = DynamoDBDocumentClient.from(dynamoClient);
   }
 
-  // FIXME: remove duplication
   public async getFollowers(
     followeeAlias: string,
     pageSize: number,
@@ -45,7 +43,6 @@ export class DynamoDbFollowDao implements IFollowDao {
     return [items, !!result.LastEvaluatedKey]
   }
 
-  // FIXME: remove duplication
   public async getFollowees(
     followerAlias: string,
     pageSize: number,
