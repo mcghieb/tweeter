@@ -32,7 +32,7 @@ export class FollowService extends Service {
     lastItem: User | null
   ): PagedItemRequest<UserDto> {
     const req: PagedItemRequest<UserDto> = {
-      token: "DUMMYAUTHTOKEN", // TODO: make string
+      token: authToken.token, // TODO: make string
       userAlias: userAlias,
       pageSize: pageSize,
       lastItem: lastItem == null ? null : lastItem.dto,
@@ -46,7 +46,7 @@ export class FollowService extends Service {
     selectedUser: User
   ): Promise<boolean> {
     const req: IsFollowerRequest = {
-      token: "DUMMYAUTHTOKEN",
+      token: authToken.token,
       user: user.dto,
       selectedUser: selectedUser.dto
     }
@@ -75,7 +75,7 @@ export class FollowService extends Service {
 
   private makeCountRequest(authToken: AuthToken, user: User): CountRequest {
     const req: CountRequest = {
-      token: "DUMMYAUTHTOKEN",
+      token: authToken.token,
       user: user.dto
     }
 
@@ -98,7 +98,7 @@ export class FollowService extends Service {
 
   private makeFollowActionRequest(authToken: AuthToken, targetUser: User): FollowActionRequest {
     const req: FollowActionRequest = {
-      token: "DUMMYAUTHTOKEN",
+      token: authToken.token,
       targetUser: targetUser.dto
     };
 

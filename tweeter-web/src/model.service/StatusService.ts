@@ -38,7 +38,7 @@ export class StatusService extends Service {
     lastItem: Status | null
   ): PagedItemRequest<StatusDto> {
     const req: PagedItemRequest<StatusDto> = {
-      token: "DUMMYAUTHTOKEN",
+      token: authToken.token,
       userAlias: userAlias,
       pageSize: pageSize,
       lastItem: lastItem == null ? null : lastItem.dto
@@ -52,7 +52,7 @@ export class StatusService extends Service {
     newStatus: Status
   ): Promise<void> {
     const req: PostStatusRequest = {
-      token: "DUMMYAUTHTOKEN",
+      token: authToken.token,
       newStatus: newStatus.dto
     }
     return await this.facade.postStatus(req);

@@ -2,7 +2,7 @@ import { AuthenticatedRequest, AuthToken, CountRequest, CountResponse, FollowAct
 import { ClientCommunicator } from "./ClientCommunicator";
 
 export class ServerFacade {
-  private SERVER_URL = "https://o3ti6709m8.execute-api.us-east-2.amazonaws.com/prod" // TODO: make this an actually good pattern
+  private SERVER_URL = "https://vyxff1ihh9.execute-api.us-east-2.amazonaws.com/prod" // TODO: make this an actually good pattern
   private clientCommunicator = new ClientCommunicator(this.SERVER_URL)
 
   private handleResponse<T extends TweeterResponse>(response: T): T {

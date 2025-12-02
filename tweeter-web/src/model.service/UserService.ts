@@ -7,7 +7,7 @@ export class UserService extends Service {
     alias: string
   ): Promise<User | null> {
     const request: GetUserRequest = {
-      token: "DUMMYTOKEN",
+      token: authToken.token,
       alias: alias
     }
     return await this.facade.getUser(request)
