@@ -14,14 +14,6 @@ export const handler = async (event: SQSEvent): Promise<void> => {
   if (event.Records.length > 0) {
     const eventBody: CreatePostEvent = JSON.parse(event.Records[0]!.body)
 
-    // Add author to their own feed first
-    await EVENT_MANAGER.sendFanOutWriteEvent({
-      authorAlias: eventBody.authorAlias,
-      post: eventBody.post,
-      timestamp: eventBody.timestamp,
-      followerAliases: [eventBody.authorAlias]
-    });
-
     // Process all followers in batches
     while (hasMore) {
       const [followers, more]: [UserDto[], boolean] = await service.loadMoreFollowers(
