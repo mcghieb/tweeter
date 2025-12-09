@@ -1,5 +1,5 @@
 import { CountRequest, CountResponse } from "tweeter-shared";
-import { FollowService } from "../../model/service/FollowService";
+import { FollowService } from "../../../model/service/FollowService";
 import { authenticatedLambda } from "../LambdaWrapper";
 
 export const handler = authenticatedLambda(async (request: CountRequest): Promise<CountResponse> => {

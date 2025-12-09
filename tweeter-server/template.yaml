@@ -330,15 +330,18 @@ Resources:
                 responses: *commonAmazonResponses
               responses: *commonSwaggerResponses
 
-  # // FIXME:
-  # SQS Queues  (This will become relevant in Milestone 4. For M3, leave this section commented out.)
   #
+  # SQS Queues
+  #
+  CreatePostEventQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: CreatePostEventQueue
 
-  #   MyQueue:
-  #     Type: AWS::SQS::Queue
-  #     Properties:
-  #       QueueName: MyQueue
-
+  FanOutFeedWriteEventQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: FanOutFeedWriteEventQueue
   #
   # Lambda Layer (reused by all Lambda functions)
   #
@@ -359,7 +362,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: userGetFunction
-      Handler: lambda/user/GetUserLambda.handler
+      Handler: src/lambda/endpoints/user/GetUserLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -373,7 +376,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: userCreateFunction
-      Handler: lambda/user/RegisterLambda.handler
+      Handler: src/lambda/endpoints/user/RegisterLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -387,7 +390,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: userLoginFunction
-      Handler: lambda/user/LoginUserLambda.handler
+      Handler: src/lambda/endpoints/user/LoginUserLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -401,7 +404,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: userLogoutFunction
-      Handler: lambda/user/LogoutLambda.handler
+      Handler: src/lambda/endpoints/user/LogoutLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -415,7 +418,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: getFolloweesFunction
-      Handler: lambda/follow/GetFolloweesLambda.handler
+      Handler: src/lambda/endpoints/follow/GetFolloweesLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -429,7 +432,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: getFollowersFunction
-      Handler: lambda/follow/GetFollowersLambda.handler
+      Handler: src/lambda/endpoints/follow/GetFollowersLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -443,7 +446,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: getFollowerStatusFunction
-      Handler: lambda/follow/GetFollowerStatusLambda.handler
+      Handler: src/lambda/endpoints/follow/GetFollowerStatusLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -457,7 +460,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: getFolloweeCountFunction
-      Handler: lambda/follow/GetFolloweeCountLambda.handler
+      Handler: src/lambda/endpoints/follow/GetFolloweeCountLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -471,7 +474,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: getFollowerCountFunction
-      Handler: lambda/follow/GetFollowerCountLambda.handler
+      Handler: src/lambda/endpoints/follow/GetFollowerCountLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -485,7 +488,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: followFunction
-      Handler: lambda/follow/FollowLambda.handler
+      Handler: src/lambda/endpoints/follow/FollowLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -499,7 +502,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: unfollowFunction
-      Handler: lambda/follow/UnfollowLambda.handler
+      Handler: src/lambda/endpoints/follow/UnfollowLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -513,7 +516,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: getStoriesFunction
-      Handler: lambda/status/GetStoriesLambda.handler
+      Handler: src/lambda/endpoints/status/GetStoriesLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -527,7 +530,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: getFeedFunction
-      Handler: lambda/status/GetFeedLambda.handler
+      Handler: src/lambda/endpoints/status/GetFeedLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -541,7 +544,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: postStatusFunction
-      Handler: lambda/status/PostStatusLambda.handler
+      Handler: src/lambda/endpoints/status/PostStatusLambda.handler
       Policies: *commonPolicies
       Events:
         PostApi:
@@ -551,26 +554,38 @@ Resources:
             Path: /status/post
             Method: POST
 
-  # FIXME:
-  # SQS Queue Lambda Functions  (This will become relevant in Milestone 4. For M3, leave this section commented out.)
   #
-  #   MyQueueFunction:
-  #     Type: AWS::Serverless::Function
-  #     Properties:
-  #       FunctionName: MyQueueFunction
-  #       Handler: <PATH TO LAMBDA HANDLER>
-  #       Policies: *commonPolicies
-  #       Events:
-  #         SQSTrigger:
-  #           Type: SQS
-  #           Properties:
-  #             Queue: !GetAtt MyQueue.Arn
-  #             Enabled: true
+  # SQS Queue Lambda Functions
+  #
+  createPostEventQueueFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: createPostEventHandler
+      Handler: src/lambda/events/CreatePostEvent.handler
+      Policies: *commonPolicies
+      Events:
+        SQSTrigger:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt CreatePostEventQueue.Arn
+            Enabled: true
+
+  fanOutFeedWriteEventQueueFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: fanOutFeedWriteHandler
+      Handler: src/lambda/events/FanOutFeedWrite.handler
+      Policies: *commonPolicies
+      Events:
+        SQSTrigger:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt FanOutFeedWriteEventQueue.Arn
+            Enabled: true
 
   #
   # DynamoDB Tables
   #
-
   followsTable:
     Type: AWS::DynamoDB::Table
     Properties:
@@ -587,8 +602,8 @@ Resources:
           KeyType: RANGE
       BillingMode: PROVISIONED
       ProvisionedThroughput:
-        ReadCapacityUnits: 1
-        WriteCapacityUnits: 1
+        ReadCapacityUnits: 25
+        WriteCapacityUnits: 25
       GlobalSecondaryIndexes:
         - IndexName: follow_index
           KeySchema:
@@ -597,8 +612,8 @@ Resources:
             - AttributeName: followerAlias
               KeyType: RANGE
           ProvisionedThroughput:
-            ReadCapacityUnits: 1
-            WriteCapacityUnits: 1
+            ReadCapacityUnits: 25
+            WriteCapacityUnits: 25
           Projection:
             ProjectionType: ALL
 
@@ -614,8 +629,8 @@ Resources:
           KeyType: HASH
       BillingMode: PROVISIONED
       ProvisionedThroughput:
-        ReadCapacityUnits: 1
-        WriteCapacityUnits: 1
+        ReadCapacityUnits: 25
+        WriteCapacityUnits: 25
 
   postsTable:
     Type: AWS::DynamoDB::Table
@@ -633,8 +648,8 @@ Resources:
           KeyType: RANGE
       BillingMode: PROVISIONED
       ProvisionedThroughput:
-        ReadCapacityUnits: 1
-        WriteCapacityUnits: 1
+        ReadCapacityUnits: 25
+        WriteCapacityUnits: 25
 
   feedsTable:
     Type: AWS::DynamoDB::Table
@@ -645,8 +660,6 @@ Resources:
           AttributeType: S
         - AttributeName: timestamp
           AttributeType: N
-        - AttributeName: authorAlias
-          AttributeType: S
       KeySchema:
         - AttributeName: receiverAlias
           KeyType: HASH
@@ -654,20 +667,8 @@ Resources:
           KeyType: RANGE
       BillingMode: PROVISIONED
       ProvisionedThroughput:
-        ReadCapacityUnits: 1
-        WriteCapacityUnits: 1
-      GlobalSecondaryIndexes:
-        - IndexName: receiver_author_index
-          KeySchema:
-            - AttributeName: receiverAlias
-              KeyType: HASH
-            - AttributeName: authorAlias
-              KeyType: RANGE
-          ProvisionedThroughput:
-            ReadCapacityUnits: 1
-            WriteCapacityUnits: 1
-          Projection:
-            ProjectionType: ALL
+        ReadCapacityUnits: 25
+        WriteCapacityUnits: 100
 
   authTable:
     Type: AWS::DynamoDB::Table
@@ -683,16 +684,16 @@ Resources:
           KeyType: HASH
       BillingMode: PROVISIONED
       ProvisionedThroughput:
-        ReadCapacityUnits: 1
-        WriteCapacityUnits: 1
+        ReadCapacityUnits: 25
+        WriteCapacityUnits: 25
       GlobalSecondaryIndexes:
         - IndexName: alias_index
           KeySchema:
             - AttributeName: alias
               KeyType: HASH
           ProvisionedThroughput:
-            ReadCapacityUnits: 1
-            WriteCapacityUnits: 1
+            ReadCapacityUnits: 25
+            WriteCapacityUnits: 25
           Projection:
             ProjectionType: ALL
 
@@ -720,6 +721,6 @@ Resources:
         Statement:
           - Sid: PublicReadGetObject
             Effect: Allow
-            Principal: '*'
-            Action: 's3:GetObject'
-            Resource: !Sub '${imageS3Bucket.Arn}/*'
+            Principal: "*"
+            Action: "s3:GetObject"
+            Resource: !Sub "${imageS3Bucket.Arn}/*"

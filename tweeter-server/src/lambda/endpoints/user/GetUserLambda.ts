@@ -1,5 +1,5 @@
 import type { GetUserRequest, UserResponse } from "tweeter-shared"
-import { UserService } from "../../model/service/UserService"
+import { UserService } from "../../../model/service/UserService"
 import { authenticatedLambda } from "../LambdaWrapper";
 
 export const handler = authenticatedLambda(async (request: GetUserRequest): Promise<UserResponse> => {

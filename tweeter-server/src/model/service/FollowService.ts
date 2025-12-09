@@ -24,23 +24,25 @@ export class FollowService implements Service {
     this._feedsDao = factory.createFeedsDao();
   }
 
+  // TODO: fix references
   public async loadMoreFollowers(
     userAlias: string,
     pageSize: number,
-    lastItem: UserDto | null
+    lastAlias: string | null
   ): Promise<[UserDto[], boolean]> {
-    const [userAliases, hasMore] = await this._followDao.getFollowers(userAlias, pageSize, lastItem?.alias ?? null)
+    const [userAliases, hasMore] = await this._followDao.getFollowers(userAlias, pageSize, lastAlias ?? null)
     const userDtos = await this.aliasesToDtos(userAliases);
 
     return [userDtos, hasMore]
   }
 
+  // TODO: fix references
   public async loadMoreFollowees(
     userAlias: string,
     pageSize: number,
-    lastItem: UserDto | null
+    lastAlias: string | null
   ): Promise<[UserDto[], boolean]> {
-    const [userAliases, hasMore] = await this._followDao.getFollowees(userAlias, pageSize, lastItem?.alias ?? null)
+    const [userAliases, hasMore] = await this._followDao.getFollowees(userAlias, pageSize, lastAlias ?? null)
     const userDtos = await this.aliasesToDtos(userAliases);
 
     return [userDtos, hasMore]

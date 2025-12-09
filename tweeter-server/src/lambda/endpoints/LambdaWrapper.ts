@@ -1,5 +1,5 @@
 import { AuthenticatedRequest } from "tweeter-shared";
-import { AuthService } from "../model/service/AuthService";
+import { AuthService } from "../../model/service/AuthService";
 
 function handleError(error: unknown): never {
   const errorMessage = error instanceof Error ? error.message : String(error);

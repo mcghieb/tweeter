@@ -1,6 +1,6 @@
 import { AuthenticatedRequest } from "tweeter-shared";
 import { TweeterResponse } from "tweeter-shared";
-import { UserService } from "../../model/service/UserService";
+import { UserService } from "../../../model/service/UserService";
 import { authenticatedLambda } from "../LambdaWrapper";
 
 export const handler = authenticatedLambda(async (request: AuthenticatedRequest): Promise<TweeterResponse> => {

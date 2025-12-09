@@ -1,5 +1,5 @@
 import { PagedItemRequest, PagedItemResponse, StatusDto } from "tweeter-shared";
-import { StatusService } from "../../model/service/StatusService";
+import { StatusService } from "../../../model/service/StatusService";
 import { authenticatedLambda } from "../LambdaWrapper";
 
 export const handler = authenticatedLambda(async (

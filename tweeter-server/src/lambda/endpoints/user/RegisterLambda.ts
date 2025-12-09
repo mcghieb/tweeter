@@ -1,5 +1,5 @@
 import { RegisterRequest, LoginResponse } from "tweeter-shared";
-import { UserService } from "../../model/service/UserService";
+import { UserService } from "../../../model/service/UserService";
 import { lambda } from "../LambdaWrapper";
 
 export const handler = lambda(

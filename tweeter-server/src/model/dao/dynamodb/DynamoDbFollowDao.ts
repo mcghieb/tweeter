@@ -80,6 +80,7 @@ export class DynamoDbFollowDao implements IFollowDao {
           ":followee": followeeAlias,
         },
         ExclusiveStartKey: lastKey,
+        Limit: 25
       };
 
       const result = await this._client.send(new QueryCommand(params));
