@@ -32,12 +32,33 @@ export class DynamoDbFeedsDao implements IFeedsDao {
     );
 
     for (const batch of batches) {
-      const params: BatchWriteCommandInput = {
-        RequestItems: {
-          [this._tableName]: batch,
-        },
-      };
-      await this._client.send(new BatchWriteCommand(params));
+      await this.batchWriteWithRetry(batch);
+    }
+  }
+
+  private async batchWriteWithRetry(
+    batch: any[],
+    retryCount: number = 0
+  ): Promise<void> {
+    const params: BatchWriteCommandInput = {
+      RequestItems: {
+        [this._tableName]: batch,
+      },
+    };
+
+    const response = await this._client.send(new BatchWriteCommand(params));
+
+    // Retry unprocessed items with exponential backoff
+    const unprocessedItems = response.UnprocessedItems?.[this._tableName];
+    if (unprocessedItems && unprocessedItems.length > 0) {
+      if (retryCount < 5) {
+        const delay = Math.pow(2, retryCount) * 100; // 100ms, 200ms, 400ms, 800ms, 1600ms
+        await new Promise(resolve => setTimeout(resolve, delay));
+        await this.batchWriteWithRetry(unprocessedItems, retryCount + 1);
+      } else {
+        console.error(`Failed to write ${unprocessedItems.length} items after 5 retries`);
+        throw new Error("Max retries exceeded for DynamoDB BatchWrite");
+      }
     }
   }
 
@@ -86,12 +107,7 @@ export class DynamoDbFeedsDao implements IFeedsDao {
     const batches = this.createBatchesForReceiver(receiverAlias, posts);
 
     for (const batch of batches) {
-      const params: BatchWriteCommandInput = {
-        RequestItems: {
-          [this._tableName]: batch,
-        },
-      };
-      await this._client.send(new BatchWriteCommand(params));
+      await this.batchWriteWithRetry(batch);
     }
   }
 

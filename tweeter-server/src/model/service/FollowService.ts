@@ -36,6 +36,14 @@ export class FollowService implements Service {
     return [userDtos, hasMore]
   }
 
+  public async getFollowerAliases(
+    userAlias: string,
+    pageSize: number,
+    lastAlias: string | null
+  ): Promise<[string[], boolean]> {
+    return await this._followDao.getFollowers(userAlias, pageSize, lastAlias ?? null);
+  }
+
   // TODO: fix references
   public async loadMoreFollowees(
     userAlias: string,

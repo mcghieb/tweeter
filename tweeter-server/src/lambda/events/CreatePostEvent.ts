@@ -1,4 +1,3 @@
-import { UserDto } from "tweeter-shared";
 import { FollowService } from "../../model/service/FollowService";
 import { SQSEvent } from "aws-lambda";
 import { CreatePostEvent, EventManager } from "../../events/EventManager";
@@ -16,16 +15,15 @@ export const handler = async (event: SQSEvent): Promise<void> => {
 
     // Process all followers in batches
     while (hasMore) {
-      const [followers, more]: [UserDto[], boolean] = await service.loadMoreFollowers(
+      const [followerAliases, more]: [string[], boolean] = await service.getFollowerAliases(
         eventBody.authorAlias,
         PAGE_SIZE,
         lastUserAlias
       );
       hasMore = more;
 
-      if (followers.length > 0) {
-        lastUserAlias = followers[followers.length - 1]!.alias;
-        const followerAliases: string[] = followers.map((user: UserDto) => user.alias);
+      if (followerAliases.length > 0) {
+        lastUserAlias = followerAliases[followerAliases.length - 1]!;
 
         await EVENT_MANAGER.sendFanOutWriteEvent({
           authorAlias: eventBody.authorAlias,

@@ -342,6 +342,7 @@ Resources:
     Type: AWS::SQS::Queue
     Properties:
       QueueName: FanOutFeedWriteEventQueue
+      VisibilityTimeout: 360
   #
   # Lambda Layer (reused by all Lambda functions)
   #
@@ -562,6 +563,7 @@ Resources:
     Properties:
       FunctionName: createPostEventHandler
       Handler: src/lambda/events/CreatePostEvent.handler
+      Timeout: 300
       Policies: *commonPolicies
       Events:
         SQSTrigger:
@@ -575,6 +577,8 @@ Resources:
     Properties:
       FunctionName: fanOutFeedWriteHandler
       Handler: src/lambda/events/FanOutFeedWrite.handler
+      Timeout: 60
+      ReservedConcurrentExecutions: 100
       Policies: *commonPolicies
       Events:
         SQSTrigger:
@@ -582,6 +586,7 @@ Resources:
           Properties:
             Queue: !GetAtt FanOutFeedWriteEventQueue.Arn
             Enabled: true
+            BatchSize: 1
 
   #
   # DynamoDB Tables
